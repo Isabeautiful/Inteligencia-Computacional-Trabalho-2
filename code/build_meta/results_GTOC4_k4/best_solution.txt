@@ -1,0 +1,13 @@
+Problem: GTOC4
+Feasible: yes
+Visited asteroids: 4
+Total Delta-V (m/s): 11543.2443991
+DP evaluations (including final refinement): 629
+Sequence: -3 -> 1407 -> 612 -> 130 -> 368
+
+Stage,Asteroid_ID,Epoch_seconds,DeltaV_m_s,Cumulative_DeltaV_m_s
+0,-3,213107217.324,0,0
+1,1407,235163770.449,610.085726538,610.085726538
+2,612,251327489.199,2883.19488657,3493.28061311
+3,130,259006373.574,2164.3528942,5657.63350731
+4,368,290563973.574,5885.6108918,11543.2443991

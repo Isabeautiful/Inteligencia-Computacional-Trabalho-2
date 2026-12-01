@@ -1,0 +1,3 @@
+/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/metaheuristic.dir
+/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/edit_cache.dir
+/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/rebuild_cache.dir
