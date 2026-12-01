@@ -1,6 +1,6 @@
 # Busca Tabu + Simulated Annealing para Multi-Flyby (C++)
 
-Esta pasta contem uma implementacao em C++ da estrategia descrita no PDF e uma integracao com a DP bi-impulsiva do repositorio `zhong-zh15/Multi_Flyby_Dynamic_Programming`.
+Esta pasta contem uma implementacao em C++ e uma integracao com a DP bi-impulsiva do repositorio `zhong-zh15/Multi_Flyby_Dynamic_Programming`.
 
 ## O que foi implementado
 
