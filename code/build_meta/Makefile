@@ -65,6 +65,16 @@ CMAKE_BINARY_DIR = /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/
 #=============================================================================
 # Targets provided globally by CMake.
 
+# Special rule for the target test
+test:
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running tests..."
+	/usr/local/bin/ctest --force-new-ctest-process $(ARGS)
+.PHONY : test
+
+# Special rule for the target test
+test/fast: test
+.PHONY : test/fast
+
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "No interactive CMake dialog available..."
@@ -117,6 +127,45 @@ depend:
 .PHONY : depend
 
 #=============================================================================
+# Target rules for targets named metaheuristic_core
+
+# Build rule for target.
+metaheuristic_core: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 metaheuristic_core
+.PHONY : metaheuristic_core
+
+# fast build rule for target.
+metaheuristic_core/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/build
+.PHONY : metaheuristic_core/fast
+
+#=============================================================================
+# Target rules for targets named test_metaheuristic
+
+# Build rule for target.
+test_metaheuristic: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_metaheuristic
+.PHONY : test_metaheuristic
+
+# fast build rule for target.
+test_metaheuristic/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/build
+.PHONY : test_metaheuristic/fast
+
+#=============================================================================
+# Target rules for targets named test_incremental_dp
+
+# Build rule for target.
+test_incremental_dp: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_incremental_dp
+.PHONY : test_incremental_dp
+
+# fast build rule for target.
+test_incremental_dp/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/build
+.PHONY : test_incremental_dp/fast
+
+#=============================================================================
 # Target rules for targets named metaheuristic
 
 # Build rule for target.
@@ -129,12 +178,40 @@ metaheuristic/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/build
 .PHONY : metaheuristic/fast
 
+#=============================================================================
+# Target rules for targets named article_sequence_benchmark
+
+# Build rule for target.
+article_sequence_benchmark: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 article_sequence_benchmark
+.PHONY : article_sequence_benchmark
+
+# fast build rule for target.
+article_sequence_benchmark/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/build
+.PHONY : article_sequence_benchmark/fast
+
+#=============================================================================
+# Target rules for targets named validate_incremental_dp
+
+# Build rule for target.
+validate_incremental_dp: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 validate_incremental_dp
+.PHONY : validate_incremental_dp
+
+# fast build rule for target.
+validate_incremental_dp/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/build
+.PHONY : validate_incremental_dp/fast
+
 code/include/Lambert.o: code/include/Lambert.cpp.o
 .PHONY : code/include/Lambert.o
 
 # target to build an object file
 code/include/Lambert.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/include/Lambert.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/include/Lambert.cpp.o
 .PHONY : code/include/Lambert.cpp.o
 
 code/include/Lambert.i: code/include/Lambert.cpp.i
@@ -143,6 +220,8 @@ code/include/Lambert.i: code/include/Lambert.cpp.i
 # target to preprocess a source file
 code/include/Lambert.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/include/Lambert.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/include/Lambert.cpp.i
 .PHONY : code/include/Lambert.cpp.i
 
 code/include/Lambert.s: code/include/Lambert.cpp.s
@@ -151,6 +230,8 @@ code/include/Lambert.s: code/include/Lambert.cpp.s
 # target to generate assembly for a file
 code/include/Lambert.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/include/Lambert.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/include/Lambert.cpp.s
 .PHONY : code/include/Lambert.cpp.s
 
 code/include/OrbitFun.o: code/include/OrbitFun.cpp.o
@@ -159,6 +240,8 @@ code/include/OrbitFun.o: code/include/OrbitFun.cpp.o
 # target to build an object file
 code/include/OrbitFun.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/include/OrbitFun.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/include/OrbitFun.cpp.o
 .PHONY : code/include/OrbitFun.cpp.o
 
 code/include/OrbitFun.i: code/include/OrbitFun.cpp.i
@@ -167,6 +250,8 @@ code/include/OrbitFun.i: code/include/OrbitFun.cpp.i
 # target to preprocess a source file
 code/include/OrbitFun.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/include/OrbitFun.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/include/OrbitFun.cpp.i
 .PHONY : code/include/OrbitFun.cpp.i
 
 code/include/OrbitFun.s: code/include/OrbitFun.cpp.s
@@ -175,6 +260,8 @@ code/include/OrbitFun.s: code/include/OrbitFun.cpp.s
 # target to generate assembly for a file
 code/include/OrbitFun.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/include/OrbitFun.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/include/OrbitFun.cpp.s
 .PHONY : code/include/OrbitFun.cpp.s
 
 code/src/DP_flyby_2impulse.o: code/src/DP_flyby_2impulse.cpp.o
@@ -183,6 +270,8 @@ code/src/DP_flyby_2impulse.o: code/src/DP_flyby_2impulse.cpp.o
 # target to build an object file
 code/src/DP_flyby_2impulse.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/DP_flyby_2impulse.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/DP_flyby_2impulse.cpp.o
 .PHONY : code/src/DP_flyby_2impulse.cpp.o
 
 code/src/DP_flyby_2impulse.i: code/src/DP_flyby_2impulse.cpp.i
@@ -191,6 +280,8 @@ code/src/DP_flyby_2impulse.i: code/src/DP_flyby_2impulse.cpp.i
 # target to preprocess a source file
 code/src/DP_flyby_2impulse.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/DP_flyby_2impulse.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/DP_flyby_2impulse.cpp.i
 .PHONY : code/src/DP_flyby_2impulse.cpp.i
 
 code/src/DP_flyby_2impulse.s: code/src/DP_flyby_2impulse.cpp.s
@@ -199,6 +290,8 @@ code/src/DP_flyby_2impulse.s: code/src/DP_flyby_2impulse.cpp.s
 # target to generate assembly for a file
 code/src/DP_flyby_2impulse.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/DP_flyby_2impulse.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/DP_flyby_2impulse.cpp.s
 .PHONY : code/src/DP_flyby_2impulse.cpp.s
 
 code/src/DP_flyby_2impulse_user_function.o: code/src/DP_flyby_2impulse_user_function.cpp.o
@@ -207,6 +300,8 @@ code/src/DP_flyby_2impulse_user_function.o: code/src/DP_flyby_2impulse_user_func
 # target to build an object file
 code/src/DP_flyby_2impulse_user_function.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/DP_flyby_2impulse_user_function.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/DP_flyby_2impulse_user_function.cpp.o
 .PHONY : code/src/DP_flyby_2impulse_user_function.cpp.o
 
 code/src/DP_flyby_2impulse_user_function.i: code/src/DP_flyby_2impulse_user_function.cpp.i
@@ -215,6 +310,8 @@ code/src/DP_flyby_2impulse_user_function.i: code/src/DP_flyby_2impulse_user_func
 # target to preprocess a source file
 code/src/DP_flyby_2impulse_user_function.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/DP_flyby_2impulse_user_function.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/DP_flyby_2impulse_user_function.cpp.i
 .PHONY : code/src/DP_flyby_2impulse_user_function.cpp.i
 
 code/src/DP_flyby_2impulse_user_function.s: code/src/DP_flyby_2impulse_user_function.cpp.s
@@ -223,6 +320,8 @@ code/src/DP_flyby_2impulse_user_function.s: code/src/DP_flyby_2impulse_user_func
 # target to generate assembly for a file
 code/src/DP_flyby_2impulse_user_function.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/DP_flyby_2impulse_user_function.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/DP_flyby_2impulse_user_function.cpp.s
 .PHONY : code/src/DP_flyby_2impulse_user_function.cpp.s
 
 code/src/GTOC11_problem.o: code/src/GTOC11_problem.cpp.o
@@ -231,6 +330,8 @@ code/src/GTOC11_problem.o: code/src/GTOC11_problem.cpp.o
 # target to build an object file
 code/src/GTOC11_problem.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/GTOC11_problem.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/GTOC11_problem.cpp.o
 .PHONY : code/src/GTOC11_problem.cpp.o
 
 code/src/GTOC11_problem.i: code/src/GTOC11_problem.cpp.i
@@ -239,6 +340,8 @@ code/src/GTOC11_problem.i: code/src/GTOC11_problem.cpp.i
 # target to preprocess a source file
 code/src/GTOC11_problem.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/GTOC11_problem.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/GTOC11_problem.cpp.i
 .PHONY : code/src/GTOC11_problem.cpp.i
 
 code/src/GTOC11_problem.s: code/src/GTOC11_problem.cpp.s
@@ -247,6 +350,8 @@ code/src/GTOC11_problem.s: code/src/GTOC11_problem.cpp.s
 # target to generate assembly for a file
 code/src/GTOC11_problem.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/GTOC11_problem.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/GTOC11_problem.cpp.s
 .PHONY : code/src/GTOC11_problem.cpp.s
 
 code/src/GTOC4_Problem.o: code/src/GTOC4_Problem.cpp.o
@@ -255,6 +360,8 @@ code/src/GTOC4_Problem.o: code/src/GTOC4_Problem.cpp.o
 # target to build an object file
 code/src/GTOC4_Problem.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/GTOC4_Problem.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/GTOC4_Problem.cpp.o
 .PHONY : code/src/GTOC4_Problem.cpp.o
 
 code/src/GTOC4_Problem.i: code/src/GTOC4_Problem.cpp.i
@@ -263,6 +370,8 @@ code/src/GTOC4_Problem.i: code/src/GTOC4_Problem.cpp.i
 # target to preprocess a source file
 code/src/GTOC4_Problem.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/GTOC4_Problem.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/GTOC4_Problem.cpp.i
 .PHONY : code/src/GTOC4_Problem.cpp.i
 
 code/src/GTOC4_Problem.s: code/src/GTOC4_Problem.cpp.s
@@ -271,7 +380,63 @@ code/src/GTOC4_Problem.s: code/src/GTOC4_Problem.cpp.s
 # target to generate assembly for a file
 code/src/GTOC4_Problem.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/code/src/GTOC4_Problem.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/code/src/GTOC4_Problem.cpp.s
 .PHONY : code/src/GTOC4_Problem.cpp.s
+
+src/benchmark_article_sequence.o: src/benchmark_article_sequence.cpp.o
+.PHONY : src/benchmark_article_sequence.o
+
+# target to build an object file
+src/benchmark_article_sequence.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/src/benchmark_article_sequence.cpp.o
+.PHONY : src/benchmark_article_sequence.cpp.o
+
+src/benchmark_article_sequence.i: src/benchmark_article_sequence.cpp.i
+.PHONY : src/benchmark_article_sequence.i
+
+# target to preprocess a source file
+src/benchmark_article_sequence.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/src/benchmark_article_sequence.cpp.i
+.PHONY : src/benchmark_article_sequence.cpp.i
+
+src/benchmark_article_sequence.s: src/benchmark_article_sequence.cpp.s
+.PHONY : src/benchmark_article_sequence.s
+
+# target to generate assembly for a file
+src/benchmark_article_sequence.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/src/benchmark_article_sequence.cpp.s
+.PHONY : src/benchmark_article_sequence.cpp.s
+
+src/dp_incremental_adapter.o: src/dp_incremental_adapter.cpp.o
+.PHONY : src/dp_incremental_adapter.o
+
+# target to build an object file
+src/dp_incremental_adapter.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/src/dp_incremental_adapter.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/src/dp_incremental_adapter.cpp.o
+.PHONY : src/dp_incremental_adapter.cpp.o
+
+src/dp_incremental_adapter.i: src/dp_incremental_adapter.cpp.i
+.PHONY : src/dp_incremental_adapter.i
+
+# target to preprocess a source file
+src/dp_incremental_adapter.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/src/dp_incremental_adapter.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/src/dp_incremental_adapter.cpp.i
+.PHONY : src/dp_incremental_adapter.cpp.i
+
+src/dp_incremental_adapter.s: src/dp_incremental_adapter.cpp.s
+.PHONY : src/dp_incremental_adapter.s
+
+# target to generate assembly for a file
+src/dp_incremental_adapter.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/src/dp_incremental_adapter.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/src/dp_incremental_adapter.cpp.s
+.PHONY : src/dp_incremental_adapter.cpp.s
 
 src/main_metaheuristic.o: src/main_metaheuristic.cpp.o
 .PHONY : src/main_metaheuristic.o
@@ -302,6 +467,7 @@ src/metaheuristic.o: src/metaheuristic.cpp.o
 
 # target to build an object file
 src/metaheuristic.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/src/metaheuristic.cpp.o
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.o
 .PHONY : src/metaheuristic.cpp.o
 
@@ -310,6 +476,7 @@ src/metaheuristic.i: src/metaheuristic.cpp.i
 
 # target to preprocess a source file
 src/metaheuristic.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/src/metaheuristic.cpp.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.i
 .PHONY : src/metaheuristic.cpp.i
 
@@ -318,8 +485,81 @@ src/metaheuristic.s: src/metaheuristic.cpp.s
 
 # target to generate assembly for a file
 src/metaheuristic.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/src/metaheuristic.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.s
 .PHONY : src/metaheuristic.cpp.s
+
+src/validate_incremental_dp.o: src/validate_incremental_dp.cpp.o
+.PHONY : src/validate_incremental_dp.o
+
+# target to build an object file
+src/validate_incremental_dp.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/src/validate_incremental_dp.cpp.o
+.PHONY : src/validate_incremental_dp.cpp.o
+
+src/validate_incremental_dp.i: src/validate_incremental_dp.cpp.i
+.PHONY : src/validate_incremental_dp.i
+
+# target to preprocess a source file
+src/validate_incremental_dp.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/src/validate_incremental_dp.cpp.i
+.PHONY : src/validate_incremental_dp.cpp.i
+
+src/validate_incremental_dp.s: src/validate_incremental_dp.cpp.s
+.PHONY : src/validate_incremental_dp.s
+
+# target to generate assembly for a file
+src/validate_incremental_dp.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/src/validate_incremental_dp.cpp.s
+.PHONY : src/validate_incremental_dp.cpp.s
+
+tests/test_incremental_dp.o: tests/test_incremental_dp.cpp.o
+.PHONY : tests/test_incremental_dp.o
+
+# target to build an object file
+tests/test_incremental_dp.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/tests/test_incremental_dp.cpp.o
+.PHONY : tests/test_incremental_dp.cpp.o
+
+tests/test_incremental_dp.i: tests/test_incremental_dp.cpp.i
+.PHONY : tests/test_incremental_dp.i
+
+# target to preprocess a source file
+tests/test_incremental_dp.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/tests/test_incremental_dp.cpp.i
+.PHONY : tests/test_incremental_dp.cpp.i
+
+tests/test_incremental_dp.s: tests/test_incremental_dp.cpp.s
+.PHONY : tests/test_incremental_dp.s
+
+# target to generate assembly for a file
+tests/test_incremental_dp.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/tests/test_incremental_dp.cpp.s
+.PHONY : tests/test_incremental_dp.cpp.s
+
+tests/test_metaheuristic.o: tests/test_metaheuristic.cpp.o
+.PHONY : tests/test_metaheuristic.o
+
+# target to build an object file
+tests/test_metaheuristic.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/tests/test_metaheuristic.cpp.o
+.PHONY : tests/test_metaheuristic.cpp.o
+
+tests/test_metaheuristic.i: tests/test_metaheuristic.cpp.i
+.PHONY : tests/test_metaheuristic.i
+
+# target to preprocess a source file
+tests/test_metaheuristic.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/tests/test_metaheuristic.cpp.i
+.PHONY : tests/test_metaheuristic.cpp.i
+
+tests/test_metaheuristic.s: tests/test_metaheuristic.cpp.s
+.PHONY : tests/test_metaheuristic.s
+
+# target to generate assembly for a file
+tests/test_metaheuristic.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/tests/test_metaheuristic.cpp.s
+.PHONY : tests/test_metaheuristic.cpp.s
 
 # Help Target
 help:
@@ -329,7 +569,13 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... test"
+	@echo "... article_sequence_benchmark"
 	@echo "... metaheuristic"
+	@echo "... metaheuristic_core"
+	@echo "... test_incremental_dp"
+	@echo "... test_metaheuristic"
+	@echo "... validate_incremental_dp"
 	@echo "... code/include/Lambert.o"
 	@echo "... code/include/Lambert.i"
 	@echo "... code/include/Lambert.s"
@@ -348,12 +594,27 @@ help:
 	@echo "... code/src/GTOC4_Problem.o"
 	@echo "... code/src/GTOC4_Problem.i"
 	@echo "... code/src/GTOC4_Problem.s"
+	@echo "... src/benchmark_article_sequence.o"
+	@echo "... src/benchmark_article_sequence.i"
+	@echo "... src/benchmark_article_sequence.s"
+	@echo "... src/dp_incremental_adapter.o"
+	@echo "... src/dp_incremental_adapter.i"
+	@echo "... src/dp_incremental_adapter.s"
 	@echo "... src/main_metaheuristic.o"
 	@echo "... src/main_metaheuristic.i"
 	@echo "... src/main_metaheuristic.s"
 	@echo "... src/metaheuristic.o"
 	@echo "... src/metaheuristic.i"
 	@echo "... src/metaheuristic.s"
+	@echo "... src/validate_incremental_dp.o"
+	@echo "... src/validate_incremental_dp.i"
+	@echo "... src/validate_incremental_dp.s"
+	@echo "... tests/test_incremental_dp.o"
+	@echo "... tests/test_incremental_dp.i"
+	@echo "... tests/test_incremental_dp.s"
+	@echo "... tests/test_metaheuristic.o"
+	@echo "... tests/test_metaheuristic.i"
+	@echo "... tests/test_metaheuristic.s"
 .PHONY : help
 
 

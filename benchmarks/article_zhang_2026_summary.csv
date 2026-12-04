@@ -1,0 +1,4 @@
+case,flybys,rendezvous,targets_including_rendezvous,delta_v_m_s,final_mass_kg,reported_runtime_s,propulsion,sequence_selection
+Case 1 - GTOC4 impulsive,48,1,49,25210.4,636.7,12.428,impulsivo bi-impulso,sequencia fixa obtida previamente pela equipe vencedora
+Case 3 - GTOC4 original,49,1,50,,519.9,129240,baixo empuxo + refinamento indireto,sequencia University of Jena
+GTOC4 final winning low-thrust solution,44,1,45,,,,baixo empuxo,resultado final da equipe vencedora

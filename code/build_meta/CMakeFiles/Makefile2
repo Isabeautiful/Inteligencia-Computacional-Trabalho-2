@@ -63,11 +63,21 @@ CMAKE_BINARY_DIR = /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/
 # Directory level rules for the build root directory
 
 # The main recursive "all" target.
+all: CMakeFiles/metaheuristic_core.dir/all
+all: CMakeFiles/test_metaheuristic.dir/all
+all: CMakeFiles/test_incremental_dp.dir/all
 all: CMakeFiles/metaheuristic.dir/all
+all: CMakeFiles/article_sequence_benchmark.dir/all
+all: CMakeFiles/validate_incremental_dp.dir/all
 .PHONY : all
 
 # The main recursive "codegen" target.
+codegen: CMakeFiles/metaheuristic_core.dir/codegen
+codegen: CMakeFiles/test_metaheuristic.dir/codegen
+codegen: CMakeFiles/test_incremental_dp.dir/codegen
 codegen: CMakeFiles/metaheuristic.dir/codegen
+codegen: CMakeFiles/article_sequence_benchmark.dir/codegen
+codegen: CMakeFiles/validate_incremental_dp.dir/codegen
 .PHONY : codegen
 
 # The main recursive "preinstall" target.
@@ -75,8 +85,106 @@ preinstall:
 .PHONY : preinstall
 
 # The main recursive "clean" target.
+clean: CMakeFiles/metaheuristic_core.dir/clean
+clean: CMakeFiles/test_metaheuristic.dir/clean
+clean: CMakeFiles/test_incremental_dp.dir/clean
 clean: CMakeFiles/metaheuristic.dir/clean
+clean: CMakeFiles/article_sequence_benchmark.dir/clean
+clean: CMakeFiles/validate_incremental_dp.dir/clean
 .PHONY : clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/metaheuristic_core.dir
+
+# All Build rule for target.
+CMakeFiles/metaheuristic_core.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=19,20 "Built target metaheuristic_core"
+.PHONY : CMakeFiles/metaheuristic_core.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/metaheuristic_core.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/metaheuristic_core.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 0
+.PHONY : CMakeFiles/metaheuristic_core.dir/rule
+
+# Convenience name for target.
+metaheuristic_core: CMakeFiles/metaheuristic_core.dir/rule
+.PHONY : metaheuristic_core
+
+# codegen rule for target.
+CMakeFiles/metaheuristic_core.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/codegen
+.PHONY : CMakeFiles/metaheuristic_core.dir/codegen
+
+# clean rule for target.
+CMakeFiles/metaheuristic_core.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic_core.dir/build.make CMakeFiles/metaheuristic_core.dir/clean
+.PHONY : CMakeFiles/metaheuristic_core.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/test_metaheuristic.dir
+
+# All Build rule for target.
+CMakeFiles/test_metaheuristic.dir/all: CMakeFiles/metaheuristic_core.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=24,25 "Built target test_metaheuristic"
+.PHONY : CMakeFiles/test_metaheuristic.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/test_metaheuristic.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 4
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/test_metaheuristic.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 0
+.PHONY : CMakeFiles/test_metaheuristic.dir/rule
+
+# Convenience name for target.
+test_metaheuristic: CMakeFiles/test_metaheuristic.dir/rule
+.PHONY : test_metaheuristic
+
+# codegen rule for target.
+CMakeFiles/test_metaheuristic.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/codegen
+.PHONY : CMakeFiles/test_metaheuristic.dir/codegen
+
+# clean rule for target.
+CMakeFiles/test_metaheuristic.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_metaheuristic.dir/build.make CMakeFiles/test_metaheuristic.dir/clean
+.PHONY : CMakeFiles/test_metaheuristic.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/test_incremental_dp.dir
+
+# All Build rule for target.
+CMakeFiles/test_incremental_dp.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=21,22,23 "Built target test_incremental_dp"
+.PHONY : CMakeFiles/test_incremental_dp.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/test_incremental_dp.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 3
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/test_incremental_dp.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 0
+.PHONY : CMakeFiles/test_incremental_dp.dir/rule
+
+# Convenience name for target.
+test_incremental_dp: CMakeFiles/test_incremental_dp.dir/rule
+.PHONY : test_incremental_dp
+
+# codegen rule for target.
+CMakeFiles/test_incremental_dp.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/codegen
+.PHONY : CMakeFiles/test_incremental_dp.dir/codegen
+
+# clean rule for target.
+CMakeFiles/test_incremental_dp.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_incremental_dp.dir/build.make CMakeFiles/test_incremental_dp.dir/clean
+.PHONY : CMakeFiles/test_incremental_dp.dir/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/metaheuristic.dir
@@ -85,12 +193,12 @@ clean: CMakeFiles/metaheuristic.dir/clean
 CMakeFiles/metaheuristic.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=1,2,3,4,5,6,7,8,9 "Built target metaheuristic"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=9,10,11,12,13,14,15,16,17,18 "Built target metaheuristic"
 .PHONY : CMakeFiles/metaheuristic.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/metaheuristic.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 9
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 10
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/metaheuristic.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 0
 .PHONY : CMakeFiles/metaheuristic.dir/rule
@@ -108,6 +216,68 @@ CMakeFiles/metaheuristic.dir/codegen:
 CMakeFiles/metaheuristic.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/metaheuristic.dir/build.make CMakeFiles/metaheuristic.dir/clean
 .PHONY : CMakeFiles/metaheuristic.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/article_sequence_benchmark.dir
+
+# All Build rule for target.
+CMakeFiles/article_sequence_benchmark.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=1,2,3,4,5,6,7,8 "Built target article_sequence_benchmark"
+.PHONY : CMakeFiles/article_sequence_benchmark.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/article_sequence_benchmark.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 8
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/article_sequence_benchmark.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 0
+.PHONY : CMakeFiles/article_sequence_benchmark.dir/rule
+
+# Convenience name for target.
+article_sequence_benchmark: CMakeFiles/article_sequence_benchmark.dir/rule
+.PHONY : article_sequence_benchmark
+
+# codegen rule for target.
+CMakeFiles/article_sequence_benchmark.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/codegen
+.PHONY : CMakeFiles/article_sequence_benchmark.dir/codegen
+
+# clean rule for target.
+CMakeFiles/article_sequence_benchmark.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/article_sequence_benchmark.dir/build.make CMakeFiles/article_sequence_benchmark.dir/clean
+.PHONY : CMakeFiles/article_sequence_benchmark.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/validate_incremental_dp.dir
+
+# All Build rule for target.
+CMakeFiles/validate_incremental_dp.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=26,27,28,29,30,31,32,33,34 "Built target validate_incremental_dp"
+.PHONY : CMakeFiles/validate_incremental_dp.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/validate_incremental_dp.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 9
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/validate_incremental_dp.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles 0
+.PHONY : CMakeFiles/validate_incremental_dp.dir/rule
+
+# Convenience name for target.
+validate_incremental_dp: CMakeFiles/validate_incremental_dp.dir/rule
+.PHONY : validate_incremental_dp
+
+# codegen rule for target.
+CMakeFiles/validate_incremental_dp.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/codegen
+.PHONY : CMakeFiles/validate_incremental_dp.dir/codegen
+
+# clean rule for target.
+CMakeFiles/validate_incremental_dp.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/validate_incremental_dp.dir/build.make CMakeFiles/validate_incremental_dp.dir/clean
+.PHONY : CMakeFiles/validate_incremental_dp.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

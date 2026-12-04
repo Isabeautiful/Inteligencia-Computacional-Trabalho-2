@@ -1,0 +1,36 @@
+Start testing: Dec 04 13:10 -03
+----------------------------------------------------------
+1/2 Testing: metaheuristic_unit
+1/2 Test: metaheuristic_unit
+Command: "/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/test_metaheuristic"
+Directory: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta
+"metaheuristic_unit" start time: Dec 04 13:10 -03
+Output:
+----------------------------------------------------------
+OK: Beam Search + Tabu-SA; rota sem repeticoes; reproducibilidade confirmada.
+DP calls=841, cache hits=133, prefix bound prunes=0
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"metaheuristic_unit" end time: Dec 04 13:10 -03
+"metaheuristic_unit" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/2 Testing: incremental_dp_cache
+2/2 Test: incremental_dp_cache
+Command: "/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/test_incremental_dp"
+Directory: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta
+"incremental_dp_cache" start time: Dec 04 13:10 -03
+Output:
+----------------------------------------------------------
+Incremental DP cache test passed: prefix reuse preserved the same route cost.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"incremental_dp_cache" end time: Dec 04 13:10 -03
+"incremental_dp_cache" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 04 13:10 -03

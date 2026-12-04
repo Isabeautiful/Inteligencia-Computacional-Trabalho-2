@@ -100,10 +100,24 @@ CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/src/metaheuristic.cpp -o CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.s
 
+CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o: CMakeFiles/metaheuristic.dir/flags.make
+CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/src/dp_incremental_adapter.cpp
+CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o: CMakeFiles/metaheuristic.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o -MF CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o.d -o CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o -c /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/src/dp_incremental_adapter.cpp
+
+CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/src/dp_incremental_adapter.cpp > CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.i
+
+CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/src/dp_incremental_adapter.cpp -o CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.s
+
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o: CMakeFiles/metaheuristic.dir/flags.make
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/DP_flyby_2impulse.cpp
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o: CMakeFiles/metaheuristic.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o -MF CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o.d -o CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o -c /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/DP_flyby_2impulse.cpp
 
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.i: cmake_force
@@ -117,7 +131,7 @@ CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.s: cmake_force
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o: CMakeFiles/metaheuristic.dir/flags.make
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/DP_flyby_2impulse_user_function.cpp
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o: CMakeFiles/metaheuristic.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o -MF CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o.d -o CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o -c /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/DP_flyby_2impulse_user_function.cpp
 
 CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.i: cmake_force
@@ -131,7 +145,7 @@ CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.s: cma
 CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o: CMakeFiles/metaheuristic.dir/flags.make
 CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/GTOC4_Problem.cpp
 CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o: CMakeFiles/metaheuristic.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o -MF CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o.d -o CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o -c /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/GTOC4_Problem.cpp
 
 CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.i: cmake_force
@@ -145,7 +159,7 @@ CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.s: cmake_force
 CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o: CMakeFiles/metaheuristic.dir/flags.make
 CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/GTOC11_problem.cpp
 CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o: CMakeFiles/metaheuristic.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o -MF CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o.d -o CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.o -c /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/src/GTOC11_problem.cpp
 
 CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.i: cmake_force
@@ -159,7 +173,7 @@ CMakeFiles/metaheuristic.dir/code/src/GTOC11_problem.cpp.s: cmake_force
 CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o: CMakeFiles/metaheuristic.dir/flags.make
 CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/include/Lambert.cpp
 CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o: CMakeFiles/metaheuristic.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o -MF CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o.d -o CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.o -c /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/include/Lambert.cpp
 
 CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.i: cmake_force
@@ -173,7 +187,7 @@ CMakeFiles/metaheuristic.dir/code/include/Lambert.cpp.s: cmake_force
 CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o: CMakeFiles/metaheuristic.dir/flags.make
 CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o: /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/include/OrbitFun.cpp
 CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o: CMakeFiles/metaheuristic.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o -MF CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o.d -o CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o -c /home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/include/OrbitFun.cpp
 
 CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.i: cmake_force
@@ -188,6 +202,7 @@ CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.s: cmake_force
 metaheuristic_OBJECTS = \
 "CMakeFiles/metaheuristic.dir/src/main_metaheuristic.cpp.o" \
 "CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.o" \
+"CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o" \
 "CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o" \
 "CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o" \
 "CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o" \
@@ -200,6 +215,7 @@ metaheuristic_EXTERNAL_OBJECTS =
 
 metaheuristic: CMakeFiles/metaheuristic.dir/src/main_metaheuristic.cpp.o
 metaheuristic: CMakeFiles/metaheuristic.dir/src/metaheuristic.cpp.o
+metaheuristic: CMakeFiles/metaheuristic.dir/src/dp_incremental_adapter.cpp.o
 metaheuristic: CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse.cpp.o
 metaheuristic: CMakeFiles/metaheuristic.dir/code/src/DP_flyby_2impulse_user_function.cpp.o
 metaheuristic: CMakeFiles/metaheuristic.dir/code/src/GTOC4_Problem.cpp.o
@@ -209,7 +225,7 @@ metaheuristic: CMakeFiles/metaheuristic.dir/code/include/OrbitFun.cpp.o
 metaheuristic: CMakeFiles/metaheuristic.dir/build.make
 metaheuristic: CMakeFiles/metaheuristic.dir/compiler_depend.ts
 metaheuristic: CMakeFiles/metaheuristic.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Linking CXX executable metaheuristic"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX executable metaheuristic"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/metaheuristic.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

@@ -1,0 +1,15 @@
+Problem: GTOC4
+Feasible: yes
+Asteroid targets including rendezvous: 3
+Flybys before rendezvous: 2
+Successful greedy restarts: 5
+Calibrated initial temperature (m/s): 29125.4
+Total Delta-V (m/s): 5110.82648685
+DP evaluations (including final refinement): 1190
+Sequence: -3 -> 126 -> 1030 -> 201
+
+Stage,Asteroid_ID,Epoch_seconds,DeltaV_m_s,Cumulative_DeltaV_m_s
+0,-3,330031541.848,0,0
+1,126,360804369.973,0,0
+2,1030,380400210.598,2028.99856729,2028.99856729
+3,201,395885891.848,3081.82791956,5110.82648685

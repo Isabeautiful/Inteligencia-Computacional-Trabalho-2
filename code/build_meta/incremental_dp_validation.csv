@@ -1,0 +1,2 @@
+sequence_length,flybys_before_rendezvous,delta_v_incremental_m_s,delta_v_full_m_s,delta_v_abs_difference_m_s,max_epoch_abs_difference_s,max_stage_cost_abs_difference_m_s,dp_transitions_incremental,prefix_layers_reused,prefix_cache_hits,prefix_cache_evictions,equivalent
+4,2,7180.71440405876,7180.71440405876,0,0,0,600,3,1,0,1

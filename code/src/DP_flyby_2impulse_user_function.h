@@ -7,6 +7,7 @@
 
 using namespace std;
 extern int problem_case;
+extern bool dp_metaheuristic_apply_terminal_rendezvous;
 
 // Janelas temporais gerais usadas pela Busca Tabu/SA.
 extern bool dp_metaheuristic_windows;

@@ -1,0 +1,2 @@
+benchmark,asteroid_targets_including_rendezvous,flybys,rendezvous,total_dv_m_s,final_mass_kg,runtime_seconds,article_case1_dv_m_s,article_case1_mass_kg,dv_difference_from_article_m_s,mass_difference_from_article_kg,route_length_matches_article_case1,status
+repository_fixed_gtoc4_sequence,49,48,1,25210.3603531,636.705110916,26.315338025,25210.4,636.7,-0.0396468886174,0.00511091617147,1,success

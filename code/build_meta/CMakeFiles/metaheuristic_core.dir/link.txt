@@ -1,0 +1,2 @@
+/usr/bin/ar qc libmetaheuristic_core.a CMakeFiles/metaheuristic_core.dir/src/metaheuristic.cpp.o
+/usr/bin/ranlib libmetaheuristic_core.a

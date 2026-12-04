@@ -1,0 +1,7 @@
+step_size_days,fixed_step_cpu_s,fixed_step_delta_v_m_s,fixed_step_final_mass_kg,adaptive_cpu_s,adaptive_delta_v_m_s,adaptive_final_mass_kg,flybys,rendezvous,model
+32,0.311,228369.5,0.6,12.428,25210.4,636.7,48,1,impulsivo bi-impulso; sequencia fixa
+16,2.212,120761.0,24.7,13.817,25210.4,636.7,48,1,impulsivo bi-impulso; sequencia fixa
+8,17.148,67588.0,150.8,28.249,25210.4,636.7,48,1,impulsivo bi-impulso; sequencia fixa
+4,133.492,39620.2,390.1,145.330,25210.4,636.7,48,1,impulsivo bi-impulso; sequencia fixa
+2,1045.323,31350.8,516.8,1057.501,25210.4,636.7,48,1,impulsivo bi-impulso; sequencia fixa
+1,8396.453,27002.8,599.1,8411.756,25210.4,636.7,48,1,impulsivo bi-impulso; sequencia fixa

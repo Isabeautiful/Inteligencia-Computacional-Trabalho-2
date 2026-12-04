@@ -1,12 +1,27 @@
 Problem: GTOC4
+Algorithm: Beam-Tabu-SA-v3.1
 Feasible: yes
-Visited asteroids: 3
-Total Delta-V (m/s): 8574.85393746
-DP evaluations (including final refinement): 411
-Sequence: -3 -> 1302 -> 1164 -> 694
+Asteroid targets including rendezvous: 3
+Flybys before rendezvous: 2
+Successful beam restarts: 3
+Raw calibrated initial temperature (m/s): 48440.2
+Used initial temperature (m/s): 18000
+Temperature calibration samples: 24
+Positive delta samples: 23
+Temperature clamped: yes
+DP sequence evaluation calls (including final refinement): 27304
+DP cache hits: 220
+Cached prefix lower-bound prunes: 0
+Duplicate neighbors skipped: 86
+Generated neighbors: 714
+Feasible neighbors: 714
+Accepted worse moves: 23
+Reheating events: 5
+Total Delta-V (m/s): 3758.72585886
+Sequence: -3 -> 603 -> 437 -> 1308
 
 Stage,Asteroid_ID,Epoch_seconds,DeltaV_m_s,Cumulative_DeltaV_m_s
-0,-3,227550558.597,0,0
-1,1302,251877474.222,1336.90829141,1336.90829141
-2,1164,273464396.097,1330.86583555,2667.77412696
-3,694,295961555.472,5907.0798105,8574.85393746
+0,-3,168080970.07,0,0
+1,603,172165901.32,0,0
+2,437,191044891.945,833.396280296,833.396280296
+3,1308,219651138.82,2925.32957856,3758.72585886

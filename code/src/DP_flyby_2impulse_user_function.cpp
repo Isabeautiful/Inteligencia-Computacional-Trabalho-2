@@ -11,6 +11,7 @@
 
 
 int problem_case = 4;
+bool dp_metaheuristic_apply_terminal_rendezvous = true;
 
 // Limites temporais gerais configurados pela metaheuristica.
 bool dp_metaheuristic_windows = false;
@@ -173,7 +174,7 @@ void compute_rv_dv(vector<int> sequence,
         }
 
         //GTOC4: last target is rendezvous
-        if (sequence.back() == id_now)
+        if (dp_metaheuristic_apply_terminal_rendezvous && sequence.back() == id_now)
         {
             double rv_arrival_target[6];
             getrv(rv_arrival_target, id_now, state_t);
@@ -227,7 +228,7 @@ void compute_rv_dv(vector<int> sequence,
         }
 
 		//GTOC11: last target flyby speed cannot exceed 2.0 km/s
-        if (sequence.back() == id_now)
+        if (dp_metaheuristic_apply_terminal_rendezvous && sequence.back() == id_now)
         {
             double rv_arrival_target[6];
             getrv_GTOC11(rv_arrival_target, id_now, state_t);

@@ -1,0 +1,2 @@
+algorithm_version,problem,k,flybys_before_rendezvous,trials,iterations,base_seed,feasible_trials,best_delta_v_refined_m_s,dp_evaluations_including_refinement,total_runtime_seconds,successful_greedy_restarts,calibrated_initial_temperature_m_s
+2.0-replace-prefix-rendezvous-autotemp,GTOC4,3,2,2,20,42,2,5110.82648685,1190,5.272791055,5,29125.3951656

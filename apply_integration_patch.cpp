@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -21,19 +22,12 @@ void writeFile(const fs::path& path, const std::string& content) {
     if (!output) throw std::runtime_error("Falha ao gravar: " + path.string());
 }
 
-void ensureInclude(std::string& content, const std::string& includeLine) {
-    if (content.find(includeLine) == std::string::npos) {
-        content.insert(0, includeLine + "\n");
-    }
-}
-
-void replaceOnce(std::string& content,
-                 const std::string& oldText,
-                 const std::string& newText,
-                 const std::string& label) {
+void replaceOnce(std::string& content, const std::string& oldText,
+                 const std::string& newText, const std::string& label) {
+    // Verifica primeiro o texto novo, pois ele pode conter o texto antigo como substring.
+    if (content.find(newText) != std::string::npos) return;
     const std::size_t position = content.find(oldText);
     if (position == std::string::npos) {
-        if (content.find(newText) != std::string::npos) return; // ja aplicado
         throw std::runtime_error("Trecho nao encontrado: " + label);
     }
     if (content.find(oldText, position + oldText.size()) != std::string::npos)
@@ -41,193 +35,225 @@ void replaceOnce(std::string& content,
     content.replace(position, oldText.size(), newText);
 }
 
-void replaceNth(std::string& content,
-                const std::string& oldText,
-                const std::string& newText,
-                std::size_t occurrence,
-                const std::string& label) {
-    std::size_t position = 0;
-    std::size_t foundPosition = std::string::npos;
-    for (std::size_t i = 0; i < occurrence; ++i) {
-        foundPosition = content.find(oldText, position);
-        if (foundPosition == std::string::npos) {
-            if (content.find(newText) != std::string::npos) return; // ja aplicado
-            throw std::runtime_error("Ocorrencia esperada nao encontrada: " + label);
-        }
-        position = foundPosition + oldText.size();
-    }
-    content.replace(foundPosition, oldText.size(), newText);
+void addInclude(std::string& content, const std::string& includeLine, const std::string& label) {
+    if (content.find(includeLine) != std::string::npos) return;
+    const std::size_t firstLineEnd = content.find('\n');
+    if (firstLineEnd == std::string::npos) throw std::runtime_error("Nao foi possivel inserir include: " + label);
+    content.insert(firstLineEnd + 1, includeLine + "\n");
 }
 
-// Insere codigo logo depois da chave que abre uma funcao. Nao depende dos
-// comentarios em chines, da identacao ou do tipo de quebra de linha do arquivo.
-void insertAtFunctionStart(std::string& content,
-                           const std::string& functionPrefix,
-                           const std::string& marker,
-                           const std::string& codeToInsert,
-                           const std::string& label) {
-    if (content.find(marker) != std::string::npos) return; // ja aplicado
 
-    const std::size_t functionPos = content.find(functionPrefix);
-    if (functionPos == std::string::npos)
-        throw std::runtime_error("Funcao nao encontrada: " + label);
-    if (content.find(functionPrefix, functionPos + functionPrefix.size()) != std::string::npos)
-        throw std::runtime_error("Mais de uma funcao compativel encontrada: " + label);
+void insertAfterMarkerIfMissing(std::string& content,
+                                const std::string& marker,
+                                const std::string& requiredText,
+                                const std::string& code,
+                                const std::string& label) {
+    if (content.find(requiredText) != std::string::npos) return;
+    const std::size_t position = content.find(marker);
+    if (position == std::string::npos)
+        throw std::runtime_error("Ponto de insercao nao encontrado: " + label);
+    content.insert(position + marker.size(), "\n" + code);
+}
 
-    const std::size_t openBrace = content.find('{', functionPos + functionPrefix.size());
-    if (openBrace == std::string::npos)
-        throw std::runtime_error("Chave de abertura nao encontrada: " + label);
+void insertAfterProblemCaseDeclaration(std::string& content,
+                                       const std::string& requiredText,
+                                       const std::string& code,
+                                       const std::string& label) {
+    // Localiza a declaracao sem depender do comentario, da acentuacao ou dos espacos.
+    if (content.find(requiredText) != std::string::npos) return;
+    const std::size_t declaration = content.find("int problem_case");
+    if (declaration == std::string::npos)
+        throw std::runtime_error("Declaracao 'int problem_case' nao encontrada: " + label);
+    const std::size_t semicolon = content.find(';', declaration);
+    if (semicolon == std::string::npos)
+        throw std::runtime_error("Fim da declaracao problem_case nao encontrado: " + label);
+    std::size_t lineEnd = content.find('\n', semicolon);
+    if (lineEnd == std::string::npos) lineEnd = semicolon;
+    content.insert(lineEnd + 1, code + "\n");
+}
 
-    content.insert(openBrace + 1, "\n" + codeToInsert + "\n");
+void insertAfterFunctionOpening(std::string& content,
+                                const std::string& functionMarker,
+                                const std::string& code,
+                                const std::string& label) {
+    if (content.find(code) != std::string::npos) return; // patch idempotente
+    const std::size_t marker = content.find(functionMarker);
+    if (marker == std::string::npos) throw std::runtime_error("Funcao nao encontrada: " + label);
+    const std::size_t openingBrace = content.find('{', marker + functionMarker.size());
+    if (openingBrace == std::string::npos) throw std::runtime_error("Abertura da funcao nao encontrada: " + label);
+    const std::size_t checkLimit = std::min(content.size(), openingBrace + 5000);
+    const std::string bodyPrefix = content.substr(openingBrace + 1, checkLimit - openingBrace - 1);
+    if (bodyPrefix.find("if (dp_metaheuristic_windows)") != std::string::npos) return;
+    content.insert(openingBrace + 1, "\n" + code + "\n");
+}
+
+void replaceAll(std::string& content, const std::string& oldText,
+                const std::string& newText, const std::string& label,
+                std::size_t minimumExpected) {
+    if (content.find(oldText) == std::string::npos) {
+        if (content.find(newText) != std::string::npos) return;
+        throw std::runtime_error("Trecho nao encontrado: " + label);
+    }
+    std::size_t count = 0;
+    std::size_t pos = 0;
+    while ((pos = content.find(oldText, pos)) != std::string::npos) {
+        content.replace(pos, oldText.size(), newText);
+        pos += newText.size();
+        ++count;
+    }
+    if (count < minimumExpected) throw std::runtime_error("Menos ocorrencias que o esperado: " + label);
 }
 
 int main() {
     try {
-        const fs::path code = fs::current_path() / "code";
+        const fs::path root = fs::current_path();
+        const fs::path code = root / "code";
         const std::map<std::string, fs::path> files = {
             {"dp_header", code / "src" / "DP_flyby_2impulse.h"},
             {"dp_source", code / "src" / "DP_flyby_2impulse.cpp"},
             {"user_header", code / "src" / "DP_flyby_2impulse_user_function.h"},
-            {"user_source", code / "src" / "DP_flyby_2impulse_user_function.cpp"}
+            {"user_source", code / "src" / "DP_flyby_2impulse_user_function.cpp"},
+            {"gtoc11_source", code / "src" / "GTOC11_problem.cpp"}
         };
         for (const auto& entry : files) {
-            if (!fs::exists(entry.second)) {
+            if (!fs::exists(entry.second))
                 throw std::runtime_error("Arquivo ausente: " + entry.second.string() +
-                    ". Execute o programa na raiz do repositorio original.");
-            }
+                    ". Execute o utilitario na raiz do repositorio original.");
         }
 
-        // Todas as alteracoes sao feitas em memoria. Se a validacao falhar,
-        // nenhum arquivo original sera gravado.
         std::map<std::string, std::string> content;
         for (const auto& entry : files) content[entry.first] = readFile(entry.second);
 
-        // Cabecalhos necessarios para os tipos e algoritmos usados nos arquivos.
-        ensureInclude(content["dp_header"], "#include <algorithm>");
-        ensureInclude(content["dp_header"], "#include <cstring>");
-        ensureInclude(content["user_source"], "#include <algorithm>");
+        // 1) Includes e parametro para ativar/desativar o refinamento final da DP.
+        addInclude(content["dp_header"], "#include <algorithm>", "DP header");
+        addInclude(content["dp_header"], "#include <cstring>", "DP header");
+        replaceOnce(content["dp_header"], "bool if_first = false",
+                    "bool if_first = false, bool refine_solution = true",
+                    "parametro refine_solution no cabecalho DP");
+        replaceOnce(content["dp_source"], "bool if_first)",
+                    "bool if_first, bool refine_solution)",
+                    "parametro refine_solution na implementacao DP");
+        replaceOnce(content["dp_source"], "if (step_t > 100.0)",
+                    "if (refine_solution && step_t > 100.0)",
+                    "condicao de refinamento final");
+        replaceOnce(content["dp_source"], "step_t / 2.0, t_range / 2.0, false);",
+                    "step_t / 2.0, t_range / 2.0, false, refine_solution);",
+                    "propagacao de refine_solution na recursao");
 
-        replaceOnce(content["user_header"],
-            "extern int problem_case;",
-            R"(extern int problem_case;
+        // 2) Flags globais para janelas temporais gerais e rendezvous terminal.
+        // Cada simbolo e inserido separadamente para suportar tanto um clone limpo
+        // quanto um clone que ja recebeu uma versao anterior do patch.
+        const std::string headerMarker = "extern int problem_case;";
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern bool dp_metaheuristic_apply_terminal_rendezvous;",
+            "extern bool dp_metaheuristic_apply_terminal_rendezvous;", "declaracao do rendezvous terminal");
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern bool dp_metaheuristic_windows;",
+            "extern bool dp_metaheuristic_windows;", "declaracao das janelas genericas");
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern double dp_metaheuristic_time_start;",
+            "extern double dp_metaheuristic_time_start;", "declaracao do inicio da missao");
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern double dp_metaheuristic_time_end;",
+            "extern double dp_metaheuristic_time_end;", "declaracao do fim da missao");
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern double dp_metaheuristic_max_leg_seconds;",
+            "extern double dp_metaheuristic_max_leg_seconds;", "declaracao da duracao maxima de trecho");
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern int dp_metaheuristic_grid_points;",
+            "extern int dp_metaheuristic_grid_points;", "declaracao da malha temporal");
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern double dp_metaheuristic_time_origin;",
+            "extern double dp_metaheuristic_time_origin;", "declaracao da origem temporal");
+        insertAfterMarkerIfMissing(content["user_header"], headerMarker,
+            "extern double dp_metaheuristic_stage_gap;",
+            "extern double dp_metaheuristic_stage_gap;", "declaracao do intervalo entre etapas");
 
-// Janelas temporais gerais usadas pela Busca Tabu/SA.
-extern bool dp_metaheuristic_windows;
-extern double dp_metaheuristic_time_start;
-extern double dp_metaheuristic_time_end;
-extern double dp_metaheuristic_time_origin;
-extern double dp_metaheuristic_stage_gap;
-extern double dp_metaheuristic_max_leg_seconds;
-extern int dp_metaheuristic_grid_points;)",
-            "declaracoes das janelas temporais");
+        addInclude(content["user_source"], "#include <algorithm>", "DP user source");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "bool dp_metaheuristic_apply_terminal_rendezvous = true;",
+            "bool dp_metaheuristic_apply_terminal_rendezvous = true;", "definicao do rendezvous terminal");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "bool dp_metaheuristic_windows = false;",
+            "bool dp_metaheuristic_windows = false;", "definicao das janelas genericas");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "double dp_metaheuristic_time_start = 0.0;",
+            "double dp_metaheuristic_time_start = 0.0;", "definicao do inicio da missao");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "double dp_metaheuristic_time_end = 0.0;",
+            "double dp_metaheuristic_time_end = 0.0;", "definicao do fim da missao");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "double dp_metaheuristic_max_leg_seconds = 0.0;",
+            "double dp_metaheuristic_max_leg_seconds = 0.0;", "definicao da duracao maxima de trecho");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "int dp_metaheuristic_grid_points = 9;",
+            "int dp_metaheuristic_grid_points = 9;", "definicao da malha temporal");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "double dp_metaheuristic_time_origin = 0.0;",
+            "double dp_metaheuristic_time_origin = 0.0;", "definicao da origem temporal");
+        insertAfterProblemCaseDeclaration(content["user_source"],
+            "double dp_metaheuristic_stage_gap = 0.0;",
+            "double dp_metaheuristic_stage_gap = 0.0;", "definicao do intervalo entre etapas");
 
-        replaceOnce(content["user_source"],
-            "int problem_case = 4;",
-            R"(int problem_case = 4;
-
-// Limites temporais gerais configurados pela metaheuristica.
-bool dp_metaheuristic_windows = false;
-double dp_metaheuristic_time_start = 0.0;
-double dp_metaheuristic_time_end = 0.0;
-double dp_metaheuristic_time_origin = 0.0;
-double dp_metaheuristic_stage_gap = 0.0;
-double dp_metaheuristic_max_leg_seconds = 0.0;
-int dp_metaheuristic_grid_points = 9;)",
-            "definicoes das janelas temporais");
-
-        const std::string possibleCode = R"(    // METAHEURISTIC_GENERIC_WINDOWS: aceita qualquer sequencia de asteroides.
-    if (dp_metaheuristic_windows) {
-        if (sequence.size() < 2 || stage < 0 || stage >= static_cast<int>(sequence.size()))
-            return {};
-
-        const int numberOfPoints = std::max(3, dp_metaheuristic_grid_points);
-        const double timeStep = (problem_case == 4) ? step_t : step_t_GTOC11;
-        const double minTransfer = 1.0 * 86400.0;
-        const double center = dp_metaheuristic_time_origin + stage * dp_metaheuristic_stage_gap;
-
+        // Insere o modo de janelas apos a abertura da funcao, sem depender de comentarios
+        // em chines, acentuacao, indentacao ou terminadores de linha.
+        insertAfterFunctionOpening(content["user_source"],
+            "vector<double> possible_t_values(",
+R"(    if (dp_metaheuristic_windows) {
+        if (sequence.size() < 2 || stage < 0 || stage >= static_cast<int>(sequence.size())) return {};
+        const int points = std::max(3, dp_metaheuristic_grid_points);
+        const double step = (problem_case == 4) ? step_t : step_t_GTOC11;
+        const double center = dp_metaheuristic_time_origin + static_cast<double>(stage) * dp_metaheuristic_stage_gap;
         double lower = dp_metaheuristic_time_start;
         double upper = dp_metaheuristic_time_end;
         if (!last_layer_state.empty()) {
-            lower = std::max(lower, last_layer_state.front().t + minTransfer);
+            lower = std::max(lower, last_layer_state.front().t + 86400.0);
             upper = std::min(upper, last_layer_state.back().t + dp_metaheuristic_max_leg_seconds);
         }
-
         std::vector<double> times;
-        const int left = numberOfPoints / 2;
-        const int right = numberOfPoints - left;
-        for (int i = -left; i < right; ++i) {
-            const double t = center + i * timeStep;
+        const int left = points / 2;
+        const int right = points - left;
+        for (int offset = -left; offset < right; ++offset) {
+            const double t = center + static_cast<double>(offset) * step;
             if (t >= lower && t <= upper) times.push_back(t);
         }
         return times;
-    })";
-        insertAtFunctionStart(content["user_source"],
-            "vector<double> possible_t_values(",
-            "METAHEURISTIC_GENERIC_WINDOWS",
-            possibleCode,
-            "possible_t_values");
+    })", "janelas genericas em possible_t_values");
 
-        const std::string checkCode = R"(    // METAHEURISTIC_GENERIC_CHECK: filtros temporais da Busca Tabu/SA.
-    if (dp_metaheuristic_windows) {
-        if (state_t < dp_metaheuristic_time_start || state_t > dp_metaheuristic_time_end)
-            return false;
+        insertAfterFunctionOpening(content["user_source"],
+            "bool check_t(double last_state_t, double state_t, int ID_departue, int ID_now)",
+R"(    if (dp_metaheuristic_windows) {
+        if (state_t < dp_metaheuristic_time_start || state_t > dp_metaheuristic_time_end) return false;
         if (last_state_t > -1.0e6) {
             const double transferTime = state_t - last_state_t;
-            if (transferTime < 1.0 * 86400.0 ||
-                transferTime > dp_metaheuristic_max_leg_seconds)
-                return false;
+            if (transferTime < 86400.0 || transferTime > dp_metaheuristic_max_leg_seconds) return false;
         }
         return true;
-    })";
-        insertAtFunctionStart(content["user_source"],
-            "bool check_t(",
-            "METAHEURISTIC_GENERIC_CHECK",
-            checkCode,
-            "check_t");
+    })", "janelas genericas em check_t");
 
-        // O parametro refine_solution permite desativar o refinamento fino
-        // durante a busca e ativa-lo apenas para a melhor sequencia ao final.
-        replaceOnce(content["dp_header"],
-            "bool if_first = false",
-            "bool if_first = false, bool refine_solution = true",
-            "parametro refine_solution no cabecalho da DP");
-        replaceOnce(content["dp_source"],
-            "bool if_first)",
-            "bool if_first, bool refine_solution)",
-            "parametro refine_solution na implementacao da DP");
-        replaceOnce(content["dp_source"],
-            "if (step_t > 100.0)",
-            "if (refine_solution && step_t > 100.0)",
-            "controle do refinamento da DP");
-        replaceOnce(content["dp_source"],
-            "step_t / 2.0, t_range / 2.0, false);",
-            "step_t / 2.0, t_range / 2.0, false, refine_solution);",
-            "propagacao do parametro refine_solution");
+        // Prefixos avaliados pelo guloso sao flybys intermediarios. Somente a sequencia
+        // completa recebe a condicao terminal de rendezvous.
+        replaceAll(content["user_source"], "if (sequence.back() == id_now)",
+                   "if (dp_metaheuristic_apply_terminal_rendezvous && sequence.back() == id_now)",
+                   "condicao do rendezvous final", 2);
 
-        // A versao iterativa e a segunda ocorrencia destes avisos no arquivo.
-        replaceNth(content["dp_source"],
-            "cout << \"No solution exists!\" << endl;",
-            "if (if_display) cout << \"No solution exists!\" << endl;",
-            2,
-            "mensagem de DP inviavel na versao iterativa");
-        replaceNth(content["dp_source"],
-            "cout << \" Solution Not Complete!\" << endl;",
-            "if (if_display) cout << \" Solution Not Complete!\" << endl;",
-            2,
-            "mensagem de DP incompleta na versao iterativa");
+        // Corrige include ausente no fonte original do GTOC11 (uso de memcpy).
+        addInclude(content["gtoc11_source"], "#include <cstring>", "GTOC11_problem.cpp");
 
-        // Grava backups antes de alterar os originais, somente apos validar tudo.
+        // Backups antes da primeira gravacao; os originais permanecem recuperaveis.
         for (const auto& entry : files) {
             const fs::path backup = entry.second.string() + ".pre_tabu_sa.bak";
             if (!fs::exists(backup)) writeFile(backup, readFile(entry.second));
         }
         for (const auto& entry : files) writeFile(entry.second, content[entry.first]);
 
-        std::cout << "Integracao aplicada. Backups .pre_tabu_sa.bak foram preservados.\n";
+        std::cout << "Integracao corrigida aplicada. Foram configurados: variaveis das janelas, janelas gerais, "
+                     "rendezvous terminal, refinamento opcional e include cstring.\n";
+        std::cout << "Backups .pre_tabu_sa.bak foram preservados.\n";
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "Erro na integracao: " << error.what() << '\n';
-        std::cerr << "Nenhum dos quatro arquivos sera alterado se a validacao falhar.\n";
+        std::cerr << "Nenhum arquivo sera alterado se alguma validacao falhar.\n";
         return 1;
     }
 }
