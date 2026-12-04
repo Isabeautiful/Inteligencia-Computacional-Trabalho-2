@@ -143,7 +143,7 @@ int main(int argc, char* argv[]) {
             (missionEnd - missionStart) / (2.0 * static_cast<double>(asteroidCount)));
         dp_metaheuristic_stage_gap = stageGap;
 
-        const fs::path outputDirectory = "results_" + problemName + "_k" + std::to_string(asteroidCount);
+        const fs::path outputDirectory = fs::path("results") / "raw" / ("results_" + problemName + "_k" + std::to_string(asteroidCount));
         fs::create_directories(outputDirectory);
         // Evita que uma execucao nova seja contaminada por CSVs de uma execucao antiga
         // com numero diferente de trials (principalmente trial_N_metrics.csv excedentes).

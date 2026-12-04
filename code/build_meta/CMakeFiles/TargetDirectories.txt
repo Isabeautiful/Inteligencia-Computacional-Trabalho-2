@@ -1,9 +1,0 @@
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/metaheuristic_core.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/test_metaheuristic.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/test_incremental_dp.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/metaheuristic.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/article_sequence_benchmark.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/validate_incremental_dp.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/test.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/edit_cache.dir
-/home/lamap/Documentos/Inteligencia-Computacional-Trabalho-2/code/build_meta/CMakeFiles/rebuild_cache.dir
