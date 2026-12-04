@@ -1,0 +1,6 @@
+iteration,temperature_m_s,current_delta_v_m_s,best_delta_v_m_s,accepted,aspiration,accepted_worse,reheated,dp_evaluations,cache_hits,neighbors_generated,neighbors_feasible,prefix_bound_prunes,tabu_blocked,swap_generated,relocate_generated,two_opt_generated,replace_generated,insert_generated,accepted_move_type
+1,18000,9063.32634118,9063.32634118,0,0,0,0,296,88,8,8,0,0,0,1,0,5,2,-1
+2,16920,13422.6187122,9063.32634118,1,0,1,0,302,91,8,8,0,0,0,1,1,4,2,3
+3,15904.8,16119.652171,9063.32634118,1,0,1,0,309,92,7,7,0,0,1,0,0,4,2,3
+4,14950.512,10954.7334906,9063.32634118,1,0,0,0,317,94,8,8,0,0,0,2,0,3,3,1
+5,14053.48128,16119.652171,9063.32634118,1,0,1,0,322,96,6,6,0,0,1,0,1,3,1,2
