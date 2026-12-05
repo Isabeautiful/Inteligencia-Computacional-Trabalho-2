@@ -1,0 +1,9 @@
+problem,k,reference_stage_count,trials,iterations,base_seed,exit_code
+GTOC4,49,50,5,30,42,0
+GTOC11,35,36,5,30,42,0
+GTOC11,37,38,5,30,42,0
+GTOC11,38,39,5,30,42,0
+GTOC11,39,40,5,30,42,0
+GTOC11,40,41,5,30,42,0
+GTOC11,41,42,5,30,42,0
+GTOC11,42,43,5,30,42,0

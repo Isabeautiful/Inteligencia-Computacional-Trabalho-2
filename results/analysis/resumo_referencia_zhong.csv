@@ -1,0 +1,3 @@
+problem,reference_unique_missions,reference_best_delta_v_m_s,reference_median_delta_v_m_s,reference_mean_delta_v_m_s,reference_worst_delta_v_m_s,reference_min_stages,reference_median_stages,reference_max_stages
+GTOC11,10,13944.823,16712.3335,16754.328400000002,19728.864,36,40.0,43
+GTOC4,1,26167.447,26167.447,26167.447,26167.447,50,50.0,50

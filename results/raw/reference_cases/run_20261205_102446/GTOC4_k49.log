@@ -1,0 +1,13 @@
+ Time is not initial 
+
+[GTOC4] Execucao 1/1 | alvos=49 | iteracoes=10 | semente=42
+  viavel: ΔV busca=1.74174e+06 m/s | chamadas DP por sequencia=5814 | transicoes DP calculadas=1120891 | camadas prefixo reutilizadas=145088 | cache sequencias=80 | cache prefixos DP=5812 | evicoes cache prefixos=4572 | poda por cota=80 | T0 usada=18000 m/s
+
+Melhor resultado GTOC4 k=49:
+  alvos incluindo rendezvous: 49
+  flybys antes do rendezvous: 48
+  melhor ΔV refinado: 1.19124e+06 m/s
+  chamadas DP por sequencia (incl. refinamento): 5815 | transicoes DP calculadas na busca: 1120891 | camadas DP reutilizadas: 145088 | cache hits: 80 | podas por cota: 80
+  T0 bruta/usada: 589039/18000 m/s | amostras positivas=23 | limite aplicado=sim
+  viaveis: 1/1 | tempo total: 22.7016 s
+  resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/results_GTOC4_k49

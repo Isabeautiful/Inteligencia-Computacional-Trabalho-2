@@ -1,0 +1,12 @@
+
+[GTOC11] Execucao 1/1 | alvos=35 | iteracoes=10 | semente=42
+  viavel: ΔV busca=610772 m/s | chamadas DP por sequencia=4174 | transicoes DP calculadas=1382071 | camadas prefixo reutilizadas=75652 | cache sequencias=80 | cache prefixos DP=4172 | evicoes cache prefixos=1992 | poda por cota=40 | T0 usada=18000 m/s
+
+Melhor resultado GTOC11 k=35:
+  alvos incluindo rendezvous: 35
+  flybys antes do rendezvous: 34
+  melhor ΔV refinado: 572046 m/s
+  chamadas DP por sequencia (incl. refinamento): 4175 | transicoes DP calculadas na busca: 1382071 | camadas DP reutilizadas: 75652 | cache hits: 80 | podas por cota: 40
+  T0 bruta/usada: 320037/18000 m/s | amostras positivas=24 | limite aplicado=sim
+  viaveis: 1/1 | tempo total: 10.3257 s
+  resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/results_GTOC11_k35

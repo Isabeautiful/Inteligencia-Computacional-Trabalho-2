@@ -1675,6 +1675,56 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stddef.h \
   /usr/lib/gcc/x86_64-linux-gnu/13/include/stdint.h
 
+article_sequence_benchmark: /lib/x86_64-linux-gnu/libc.so.6 \
+  /lib/x86_64-linux-gnu/libm.so.6 \
+  /lib/x86_64-linux-gnu/libmvec.so.1 \
+  /lib64/ld-linux-x86-64.so.2 \
+  /usr/lib/x86_64-linux-gnu/Scrt1.o \
+  /usr/lib/x86_64-linux-gnu/crti.o \
+  /usr/lib/x86_64-linux-gnu/crtn.o \
+  /usr/lib/x86_64-linux-gnu/libc.so \
+  /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 \
+  /usr/lib/x86_64-linux-gnu/libm.so \
+  /usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o \
+  /usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o \
+  /usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a \
+  /usr/lib/gcc/x86_64-linux-gnu/13/libgcc_s.so \
+  /usr/lib/gcc/x86_64-linux-gnu/13/libstdc++.so \
+  /usr/lib/x86_64-linux-gnu/libc_nonshared.a \
+  CMakeFiles/article_sequence_benchmark.dir/dp_engine/include/Lambert.cpp.o \
+  CMakeFiles/article_sequence_benchmark.dir/dp_engine/include/OrbitFun.cpp.o \
+  CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/DP_flyby_2impulse.cpp.o \
+  CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/DP_flyby_2impulse_user_function.cpp.o \
+  CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/GTOC11_problem.cpp.o \
+  CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/GTOC4_Problem.cpp.o \
+  CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence.cpp.o
+
+
+CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence.cpp.o:
+
+CMakeFiles/article_sequence_benchmark.dir/dp_engine/include/OrbitFun.cpp.o:
+
+/usr/lib/x86_64-linux-gnu/libc_nonshared.a:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/libstdc++.so:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/libgcc_s.so:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o:
+
+/usr/lib/x86_64-linux-gnu/libm.so:
+
+/usr/lib/x86_64-linux-gnu/libgcc_s.so.1:
+
+/usr/lib/x86_64-linux-gnu/libc.so:
+
+/usr/lib/x86_64-linux-gnu/crti.o:
+
+/usr/lib/x86_64-linux-gnu/Scrt1.o:
+
+/lib/x86_64-linux-gnu/libm.so.6:
+
+/lib/x86_64-linux-gnu/libc.so.6:
 
 /home/lamap/Inteligencia-Computacional-Trabalho-2/experiments/benchmark_article_sequence.cpp:
 
@@ -1685,6 +1735,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 /usr/include/c++/13/codecvt:
 
 /usr/include/c++/13/bits/shared_ptr.h:
+
+/lib64/ld-linux-x86-64.so.2:
 
 /usr/include/c++/13/bits/fs_path.h:
 
@@ -1753,6 +1805,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 /usr/include/c++/13/tr1/modified_bessel_func.tcc:
 
 /usr/include/x86_64-linux-gnu/bits/types/locale_t.h:
+
+CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/GTOC4_Problem.cpp.o:
 
 /usr/include/x86_64-linux-gnu/bits/types/clock_t.h:
 
@@ -1836,6 +1890,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 
 /usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h:
 
+/lib/x86_64-linux-gnu/libmvec.so.1:
+
 /usr/include/stdlib.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/timer_t.h:
@@ -1850,6 +1906,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 
 /usr/include/c++/13/ostream:
 
+/usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o:
+
 /usr/include/c++/13/tr1/poly_hermite.tcc:
 
 /usr/include/c++/13/tr1/legendre_function.tcc:
@@ -1861,6 +1919,10 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 /usr/include/c++/13/debug/assertions.h:
 
 /usr/include/c++/13/bits/stl_algobase.h:
+
+/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a:
+
+/usr/lib/x86_64-linux-gnu/crtn.o:
 
 /usr/include/x86_64-linux-gnu/bits/waitflags.h:
 
@@ -2078,6 +2140,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 
 /home/lamap/Inteligencia-Computacional-Trabalho-2/dp_engine/src/DP_flyby_2impulse.cpp:
 
+CMakeFiles/article_sequence_benchmark.dir/dp_engine/include/Lambert.cpp.o:
+
 /home/lamap/Inteligencia-Computacional-Trabalho-2/dp_engine/src/DP_flyby_2impulse_user_function.cpp:
 
 /usr/include/features-time64.h:
@@ -2146,6 +2210,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 
 /usr/include/c++/13/bits/stl_tempbuf.h:
 
+CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/DP_flyby_2impulse.cpp.o:
+
 /usr/include/x86_64-linux-gnu/bits/stdlib-bsearch.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/clockid_t.h:
@@ -2212,6 +2278,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 
 /usr/include/c++/13/pstl/glue_algorithm_defs.h:
 
+CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/DP_flyby_2impulse_user_function.cpp.o:
+
 /usr/include/c++/13/stdexcept:
 
 /usr/include/x86_64-linux-gnu/bits/stdint-intn.h:
@@ -2247,6 +2315,8 @@ CMakeFiles/article_sequence_benchmark.dir/experiments/benchmark_article_sequence
 /usr/include/x86_64-linux-gnu/bits/stdio.h:
 
 /usr/include/x86_64-linux-gnu/bits/cpu-set.h:
+
+CMakeFiles/article_sequence_benchmark.dir/dp_engine/src/GTOC11_problem.cpp.o:
 
 /usr/include/x86_64-linux-gnu/bits/locale.h:
 
