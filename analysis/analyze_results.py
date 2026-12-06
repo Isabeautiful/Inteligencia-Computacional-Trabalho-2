@@ -396,7 +396,7 @@ def main() -> None:
     args = ap.parse_args()
     raw, saida = Path(args.raw), Path(args.out)
     saida.mkdir(parents=True, exist_ok=True)
-    for velho in list(saida.glob("*")):     # não mistura com saídas de versões antigas
+    for velho in list(saida.glob("*")):    
         if velho.is_file():
             velho.unlink()
         elif velho.name == "graficos":

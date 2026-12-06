@@ -1,70 +1,76 @@
-# Guia rápido
+# Guia rápido (para quem for rodar o código)
 
-## 1. Como aplicar os arquivos
-
-Copie o conteúdo da pasta `projeto/` por cima do seu repositório (mesmos caminhos). Depois:
+## 1. Preparar (uma vez)
 
 ```bash
-bash limpar_repositorio.sh          # remove o que não precisa (ver seção 2)
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build              # 2 testes devem passar
+git clone --branch Gustavo https://github.com/Isabeautiful/Inteligencia-Computacional-Trabalho-2.git
+cd Inteligencia-Computacional-Trabalho-2
+sudo apt install build-essential cmake git python3 python3-pip
 pip install -r analysis/requirements.txt
-bash experiments/run_comparison.sh 5 100 42      # trials, iterações, semente
 ```
 
-O padrão é o preset **forte** (Beam grande, bem melhor, mais lento). Para só testar rápido:
-`PRESET=rapido bash experiments/run_comparison.sh 2 20 42`.
-Para escolher casos: `CASOS="4:49 11:35" bash experiments/run_comparison.sh 5 100`.
-Abra `results/analysis/RELATORIO.md` ao final. Apague `results/raw/` antes de rodar com outros parâmetros.
+## 2. Compilar
 
-Execução manual de um caso:
-`./build/metaheuristic <4|11> <k> <trials> <iteracoes> <semente> [fixa|adaptativa] [hibrido|aleatorio] [grade=7] [vizinhos_orbitais=30] [beam_reinicios=3] [beam_largura=4] [beam_amostras=10] [vizinhos_por_iteracao=8]`
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build          # os 2 testes devem passar
+```
 
-## 2. Arquivos que você NÃO precisa (o script `limpar_repositorio.sh` remove)
+## 3. Rodar
 
-| Remover | Por quê |
+**Teste rápido** (alguns minutos, só para ver funcionando):
+
+```bash
+PRESET=rapido CASOS="4:49" bash experiments/run_comparison.sh 2 20 42
+```
+
+**Experimento completo** (1 a 2 horas, estimativa; varia com o computador):
+
+```bash
+rm -rf results/raw results/analysis
+bash experiments/run_comparison.sh 5 100 42       # trials, iterações, semente
+```
+
+O script roda a âncora, os três métodos (híbrido adaptativo, híbrido de janela fixa e aleatório)
+nos casos GTOC4 k=49, GTOC11 k=35 e GTOC11 k=40, e gera tabelas e gráficos no final.
+
+## 4. Ver os resultados
+
+Abra `results/analysis/RELATORIO.md`. Arquivos principais:
+
+| Arquivo | O que mostra |
 |---|---|
-| `build/` (147 arquivos versionados) | binários compilados; agora está no `.gitignore` |
-| `results/archive/` | resultados de versões antigas do algoritmo |
-| `analysis/data/` | históricos que o novo script não lê |
-| `results/raw/` e `results/analysis/` antigos | gerados pela v3.1; os novos sobrescrevem |
-| `experiments/run_reference_cases.sh` | substituído por `run_comparison.sh` |
+| `tabela_principal.csv` / `.md` | ΔV de cada método e razão até a referência |
+| `tabela_diagnostico_sa.csv` | ganho do Tabu/SA, movimentos aceitos, reaquecimentos |
+| `02_razao_referencia.png` | distância até a referência (escala log) |
+| `04_ancora.png` | a mesma sequência de referência em cada configuração de DP |
+| `05_distribuicao_*.png` | variabilidade entre trials |
+| `07_etapas_da_busca.png` | onde o ΔV cai: sorteio, depois do Beam, depois do Tabu/SA |
 
-Opcional: `dp_engine/src/main_original.cpp` não é compilado pelo CMake (é só o original de Zhong).
+Para refazer só tabelas e gráficos, sem repetir os experimentos: `python3 analysis/analyze_results.py`.
 
-## 3. O que mudou
+## 5. Resultados obtidos (5 trials, 100 iterações, semente 42)
 
-| Arquivo | Mudança |
+| Caso | Referência (m/s) | Híbrido adaptativo (m/s) | Razão | Aleatório |
+|---|---|---|---|---|
+| GTOC4 k=49 | 26.167 | 108.997 | 4,2× | ≈ 80× |
+| GTOC11 k=35 | 13.945 | 92.352 | 6,6× | ≈ 65× |
+| GTOC11 k=40 | 16.497 | 118.735 | 7,2× | ≈ 98× |
+
+Leitura dos resultados:
+
+1. O híbrido é de 10× a 19× melhor que sortear rotas com o mesmo orçamento de avaliações.
+2. A janela adaptativa foi a melhor nos três casos.
+3. O Beam faz a maior parte do trabalho. O Tabu/SA melhora cerca de 10% a solução no GTOC11 e cerca de 1% no GTOC4.
+4. A DP usada na busca superestima muito o ΔV (ver `04_ancora.png`), então a distância até a referência é um limite superior.
+5. As sequências do trabalho e da referência não são as mesmas; a razão não é uma comparação entre missões equivalentes.
+
+## 6. Problemas comuns
+
+| Problema | Solução |
 |---|---|
-| `src/main_metaheuristic.cpp` | argumentos novos (janela, algoritmo, grade, vizinhos orbitais, parâmetros do Beam); resultados em `results/raw/<método>/`; **removido o clamp de temperatura 18000**; índice de vizinhança orbital |
-| `src/metaheuristic.h/.cpp` | candidatos por vizinhança orbital; baseline aleatório; **SA corrigido**: T0 limitada a 3% do ΔV da solução, reaquecimento volta à melhor solução, movimentos focados no fim da rota |
-| `dp_engine/src/DP_flyby_2impulse_user_function.*` | janela de tempo **adaptativa** com poda por prazo (`dp_metaheuristic_adaptive_windows`, `dp_metaheuristic_total_stages`) |
-| `experiments/anchor_reference_sequence.cpp` | **novo**: mesma sequência de referência sob várias configurações da DP |
-| `experiments/run_comparison.sh` | **novo**: roda tudo |
-| `analysis/analyze_results.py` | reescrito: tabela principal, gráficos em escala log, razão vs referência, convergência (corrigida), âncora, distribuição entre trials, ganho do Tabu/SA e tabela de diagnóstico do SA |
-| `CMakeLists.txt`, `validate_incremental_dp.cpp` | alvo novo; validador aceita o rótulo do método |
-
-## 4. O que os testes mostram
-
-Com o preset antigo (Beam pequeno), 10 trials, rodado por você: GTOC4 277.808 m/s, GTOC11 k=35 248.378, k=40 273.375 (10 a 18× a referência).
-
-Com o Beam maior, no meu ambiente (5 trials, GTOC4 k=49; 3 trials, GTOC11 k=35), o melhor ΔV refinado cai bastante:
-
-| Caso | Beam (reinícios/largura/amostras) | Melhor ΔV refinado (m/s) |
-|---|---|---|
-| GTOC4 k=49 | 3/4/10 (antigo) | 277.808 (seus 10 trials) |
-| GTOC4 k=49 | 3/8/60 | 174.245 |
-| GTOC4 k=49 | 3/16/120 | 108.997 (≈4× a referência de 26.167) |
-| GTOC11 k=35 | 3/4/10 (antigo) | 494.383 (3 trials) |
-| GTOC11 k=35 | 3/8/60 | 126.407 (≈9× a referência de 13.945) |
-
-1. **O Tabu/SA quase não melhora a solução do Beam**: com 5× mais vizinhos por iteração o ΔV da busca praticamente não mudou. O ganho vem da **qualidade do Beam** (mais amostras e largura). Diga isso no texto; não atribua o resultado ao Tabu/SA.
-2. **O Beam maior custa tempo**: GTOC4 ≈ 25 s por trial; GTOC11 ≈ 75 s por trial (híbrido) e mais no baseline aleatório.
-3. **A janela adaptativa foi melhor nos 3 casos com 10 trials** (seus resultados).
-4. **A âncora continua valendo**: a DP da busca superestima o ΔV da sequência de referência em 100 a 300×, então a distância até a referência é um limite superior.
-
-## 5. Cuidados
-
-- Não consegui reproduzir seus números antigos exatos (mudei a temperatura e a vizinhança), então não misture resultados antigos e novos.
-- A referência do GTOC11 só tem alguns tamanhos de rota (k = 35, 37–42). Para outros k, a comparação usa a mediana do problema inteiro (a coluna `ref_mesmo_tamanho` avisa).
+| `cmake: command not found` | `sudo apt install cmake` |
+| `ModuleNotFoundError` | `pip install -r analysis/requirements.txt` |
+| `Falta build/metaheuristic` | refazer o passo 2 |
+| Resultados misturados | `rm -rf results/raw results/analysis` e rodar de novo |

@@ -1,123 +1,127 @@
-# Multi-Flyby — Busca Tabu + Simulated Annealing
+# Multi-Flyby: Beam Search + Busca Tabu + Simulated Annealing
 
-Projeto acadêmico para seleção de sequências de asteroides. A busca combina
-Beam Search, Busca Tabu e Simulated Annealing (SA). A programação dinâmica
-bi-impulsiva (DP) avalia as sequências candidatas.
+Trabalho de Inteligência Computacional. Aplica uma meta-heurística (Beam Search para a
+solução inicial, depois Busca Tabu + Simulated Annealing) ao problema de sequências de
+flybys de asteroides (GTOC4 e GTOC11). A programação dinâmica bi-impulsiva (DP) de
+[Zhong Zhang](https://github.com/zhong-zh15/Multi_Flyby_Dynamic_Programming) avalia cada
+sequência candidata.
+
+## Como rodar (resumo)
+
+```bash
+sudo apt install build-essential cmake git python3 python3-pip       # uma vez
+pip install -r analysis/requirements.txt
+
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release                       # compilar
+cmake --build build --parallel
+ctest --test-dir build                                               # 2 testes
+
+PRESET=rapido CASOS="4:49" bash experiments/run_comparison.sh 2 20 42   # teste rápido (minutos)
+bash experiments/run_comparison.sh 5 100 42                          # experimento completo (1 a 2 h)
+```
+
+Resultados em `results/analysis/RELATORIO.md`. Passo a passo detalhado em `GUIA_RAPIDO.md`.
 
 ## Organização
 
 ```text
 .
-├── src/                 # Meta-heurística e integração com a DP
-├── dp_engine/            # Motor de programação dinâmica, headers e dados
-├── tests/                # Testes automatizados
-├── experiments/          # Varredura de k, benchmark e validação da DP
-├── benchmarks/           # Valores de referência publicados no artigo
-├── analysis/             # Análise Python e dados históricos em CSV
-├── results/raw/          # Saídas geradas localmente (não versionadas)
-└── results/archive/      # Resultados antigos preservados
+├── src/            meta-heurística (metaheuristic.*), integração com a DP e programa principal
+├── dp_engine/      motor de DP original (Lambert, estados, janelas de tempo) e dados dos problemas
+├── tests/          testes automatizados
+├── experiments/    run_comparison.sh (tudo), âncora, benchmark da sequência do artigo, validação
+├── benchmarks/     trajetórias de referência de Zhong (CSV)
+├── analysis/       analyze_results.py (tabelas e gráficos)
+└── results/
+    ├── raw/        saídas geradas pelas execuções (não versionar)
+    └── analysis/   tabelas e gráficos finais
 ```
 
-## Requisitos (Ubuntu)
+## O que o experimento compara
 
-```bash
-sudo apt update
-sudo apt install build-essential cmake git python3 python3-venv
-```
+`experiments/run_comparison.sh` roda, para GTOC4 k=49 e GTOC11 k=35 e k=40:
 
-## Compilar
+| Método | Descrição |
+|---|---|
+| `hibrido_adaptativa` | Beam + Tabu + SA, janela de tempo adaptativa (método principal) |
+| `hibrido_fixa` | idem, janela de tempo fixa |
+| `aleatorio_adaptativa` | rotas sorteadas, sem otimização, com o mesmo orçamento de avaliações da DP |
 
-Na raiz do projeto:
+Também roda a **âncora**: a sequência de referência do GTOC4 avaliada em várias configurações
+da DP, para mostrar o quanto a DP barata usada na busca superestima o ΔV.
 
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-```
+Argumentos do script: `bash experiments/run_comparison.sh [trials=5] [iteracoes=100] [semente=42]`.
+Variáveis opcionais: `CASOS="4:49 11:35 11:40"` e `PRESET=forte|rapido` (padrão `forte`: Beam grande).
 
-## Testar
-
-```bash
-ctest --test-dir build --output-on-failure
-```
-
-## Executar a meta-heurística
-
-Formato:
+## Executar um caso manualmente
 
 ```text
-./build/metaheuristic <problema> <k> [execucoes] [iteracoes] [semente]
+./build/metaheuristic <problema> <k> <trials> <iteracoes> <semente> \
+    [janela=adaptativa|fixa] [algoritmo=hibrido|aleatorio] [grade=7] [vizinhos_orbitais=30] \
+    [beam_reinicios=3] [beam_largura=4] [beam_amostras=10] [vizinhos_por_iteracao=8]
 ```
 
-Exemplos:
+`problema` é `4` (GTOC4) ou `11` (GTOC11). `k` é o número de alvos depois do corpo inicial,
+incluindo o rendezvous final. Exemplo com o preset forte do GTOC4:
 
 ```bash
-./build/metaheuristic 4 3 30 100 42
-./build/metaheuristic 11 3 30 100 42
+./build/metaheuristic 4 49 5 100 42 adaptativa hibrido 7 60 3 16 120 40
 ```
 
-`problema` é `4` (GTOC4) ou `11` (GTOC11). `k` é o número de alvos depois
-do corpo inicial, incluindo o rendezvous terminal. Portanto, flybys antes do
-rendezvous = `k - 1`. Os dados são localizados a partir do caminho do motor DP,
-independentemente da pasta atual do terminal.
+As saídas ficam em `results/raw/<algoritmo>_<janela>/results_GTOC<p>_k<k>/`.
 
-Resultados novos são salvos em `results/raw/results_GTOC*_k*/`.
-
-## Varredura de parâmetros
+## Outros programas
 
 ```bash
-bash experiments/run_k_sweep.sh 4 2 10 30 100 42
+./build/anchor_reference_sequence 3          # âncora da DP (gera results/raw/anchor_reference_sequence.csv)
+./build/article_sequence_benchmark           # reproduz a sequência fixa do artigo (≈ 25.210 m/s no GTOC4)
+./build/validate_incremental_dp 4 49 hibrido_adaptativa   # confere a DP incremental (requer uma busca prévia)
+bash experiments/run_k_sweep.sh 4 2 10 30 100 42          # varredura de k (usa os parâmetros padrão do Beam)
 ```
 
-A ordem dos argumentos é: problema, k mínimo, k máximo, execuções por k,
-iterações e semente-base. Logs da varredura ficam em `results/raw/sweeps/`.
-
-## Benchmark da sequência fixa do artigo
+## Gerar só as tabelas e gráficos
 
 ```bash
-./build/article_sequence_benchmark
+python3 analysis/analyze_results.py
 ```
 
-Gera CSV e TXT em `results/raw/`. Ter o mesmo número de flybys não prova que
-os IDs da sequência sejam os mesmos do artigo; confira a sequência completa
-antes de chamar o resultado de reprodução direta.
+Gera em `results/analysis/`: `RELATORIO.md`, `tabela_principal.csv/.md`,
+`tabela_diagnostico_sa.csv`, `tabela_ancora.csv` e os gráficos `01_deltav_*`,
+`02_razao_referencia`, `03_convergencia_*`, `04_ancora`, `05_distribuicao_*`,
+`06_ganho_tabu_sa` e `07_etapas_da_busca`.
 
-## Validar a DP incremental
+## Resultados principais (5 trials, 100 iterações, semente 42, preset forte)
 
-Execute primeiro uma busca bem-sucedida para o problema/k desejado. Depois:
+| Caso | Referência Zhong (m/s) | Híbrido adaptativo (melhor ΔV refinado) | Razão | Aleatório (razão) |
+|---|---|---|---|---|
+| GTOC4 k=49 | 26.167 | 108.997 | 4,2× | ≈ 80× |
+| GTOC11 k=35 | 13.945 | 92.352 | 6,6× | ≈ 65× |
+| GTOC11 k=40 | 16.497 | 118.735 | 7,2× | ≈ 98× |
 
-```bash
-./build/validate_incremental_dp 4 3
-```
+- Com o mesmo orçamento de avaliações da DP, o híbrido adaptativo é de 10× a 19× melhor que o sorteio.
+- A janela adaptativa foi a melhor nos três casos.
+- O Beam faz a maior parte do trabalho. O Tabu/SA melhora cerca de 10% a solução do Beam no GTOC11
+  e cerca de 1% no GTOC4 (ver `tabela_diagnostico_sa.csv` e `07_etapas_da_busca.png`).
 
-O exemplo usa a melhor sequência salva em `results/raw/results_GTOC4_k3/`.
+## Como interpretar a comparação com o artigo
 
-## Gerar tabelas e gráficos
+- **As sequências não são as mesmas.** A referência de Zhong vem de uma busca pesada sobre
+  todos os asteroides; a razão na tabela mede o quão longe a busca ficou, e não uma comparação
+  entre missões equivalentes.
+- **A DP da busca é uma aproximação.** A sequência de referência do GTOC4 custa ≈ 25 mil m/s na DP
+  original, e entre 2,7 e 7,8 milhões na DP genérica usada na busca (`04_ancora.png`). Portanto,
+  a distância até a referência é um limite superior.
+- **O melhor ΔV refinado é o mínimo entre os trials.** Com menos trials ele tende a subir; use
+  `05_distribuicao_*` para ver a variabilidade.
+- **O histórico de convergência do híbrido só registra a fase Tabu/SA.** O Beam já gasta ~95% das
+  avaliações antes; por isso `03_convergencia_*` mostra o híbrido só no fim. Prefira o `07_etapas_da_busca.png`.
+- **Tempos em computadores diferentes não são comparáveis.**
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r analysis/requirements.txt
-python analysis/analyze_results.py
-```
+## Problemas comuns
 
-Os arquivos são gerados em `results/analysis/`: CSVs agregados, gráficos PNG
-e `RELATORIO_ANALISE.md`. Os valores históricos antigos ficam separados em
-`analysis/data/`, não embutidos no script.
-
-## Comparação com o artigo
-
-O Caso 1 impulsivo do artigo usa uma sequência predefinida de 48 flybys e
-1 rendezvous. Uma rota encontrada pela sua meta-heurística pode ter outra
-quantidade e ordem de encontros. Portanto, não compare diretamente o ΔV
-de missões diferentes como se fossem equivalentes.
-
-Compare a DP diretamente apenas com a mesma sequência de IDs e as mesmas
-condições. Para avaliar a meta-heurística, use taxa de viabilidade, distribuição
-do ΔV, convergência, avaliações da DP e tempo. Tempos em hardwares diferentes
-não são um ranking justo.
-
-## Resultados anteriores
-
-Resultados históricos legíveis foram preservados em `results/archive/`.
-Novas execuções ficam em `results/raw/`, ignorada pelo Git para evitar que
-arquivos de execução e logs temporários poluam o repositório.
+| Problema | Solução |
+|---|---|
+| `cmake: command not found` | `sudo apt install cmake` |
+| `ModuleNotFoundError` no Python | `pip install -r analysis/requirements.txt` |
+| `Falta build/metaheuristic` | compilar de novo (cmake + build) |
+| Resultados misturados | `rm -rf results/raw results/analysis` antes de rodar com outros parâmetros |

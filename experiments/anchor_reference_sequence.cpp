@@ -30,7 +30,7 @@ double evalDP(const std::vector<int>& seq, bool refine) {
         return std::numeric_limits<double>::infinity();
     return total;
 }
-}  // namespace
+}  
 
 int main(int argc, char** argv) {
     const int origins = (argc > 1) ? std::atoi(argv[1]) : 5;
