@@ -207,7 +207,7 @@ def grafico_convergencia(metricas: dict, saida: Path) -> None:
         ax.set_yscale("log")
         ax.set_xlabel("Avaliações de sequência na DP")
         ax.set_ylabel("Melhor ΔV da busca (m/s, log)")
-        ax.set_title(f"Convergência — {prob}, k={k} (média ± desvio entre trials)")
+        ax.set_title(f"Convergência — {prob}, k={k}\n(híbrido: só a fase Tabu/SA aparece; o Beam já gastou ~95% do orçamento antes)", fontsize=9)
         ax.legend(fontsize=8)
         ax.grid(alpha=0.3, which="both")
         salvar(saida / f"03_convergencia_{prob}_k{k}.png")
@@ -293,6 +293,39 @@ def tabela_sa(runs: pd.DataFrame, ganho: pd.DataFrame) -> pd.DataFrame:
     return t.round(2)
 
 
+def grafico_etapas(runs: pd.DataFrame, metricas: dict, saida: Path) -> None:
+    """Versão simples da convergência: ΔV da busca no fim de cada fase (média entre trials)."""
+    casos = sorted({(p, k) for (_, p, k, _) in metricas})
+    if not casos:
+        return
+    fig, axes = plt.subplots(1, len(casos), figsize=(3.6 * len(casos) + 1, 4.6), squeeze=False)
+    for ax, (prob, k) in zip(axes[0], casos):
+        barras, rotulos, cores = [], [], []
+        ale = runs[(runs["problem"] == prob) & (runs["k"] == k) & runs["label"].str.startswith("aleatorio") & (runs["feasible"] == 1)]
+        if len(ale):
+            barras.append(ale["search_delta_v_m_s"].mean()); rotulos.append("Aleatório\n(final)"); cores.append(cor("aleatorio_adaptativa"))
+        for lab, curto in (("hibrido_fixa", "fixa"), ("hibrido_adaptativa", "adapt.")):
+            ms = [m for (l, p, kk, _), m in metricas.items() if (l, p, kk) == (lab, prob, k)]
+            if not ms:
+                continue
+            barras.append(np.mean([m["best_delta_v_m_s"].iloc[0] for m in ms])); rotulos.append(f"Híbrido {curto}\napós Beam"); cores.append(cor(lab))
+            barras.append(np.mean([m["best_delta_v_m_s"].min() for m in ms])); rotulos.append(f"Híbrido {curto}\napós Tabu/SA"); cores.append(cor(lab))
+        bars = ax.bar(range(len(barras)), barras, color=cores)
+        for b, v in zip(bars, barras):
+            ax.text(b.get_x() + b.get_width() / 2, v * 1.05, f"{v / 1e3:,.0f} mil", ha="center", fontsize=7)
+        for i in range(len(barras)):
+            if "Tabu/SA" in rotulos[i]:
+                bars[i].set_hatch("//")
+        ax.set_yscale("log")
+        ax.set_xticks(range(len(barras)))
+        ax.set_xticklabels(rotulos, fontsize=7, rotation=45, ha="right")
+        ax.set_title(f"{prob}, k={k}")
+        ax.grid(axis="y", alpha=0.3, which="both")
+    axes[0][0].set_ylabel("ΔV da busca (m/s, log; média dos trials)")
+    fig.suptitle("Onde o ΔV cai: sorteio × Beam × Tabu/SA (hachurado = depois do Tabu/SA)")
+    salvar(saida / "07_etapas_da_busca.png")
+
+
 def ancora(arquivo: Path, saida: Path):
     if not arquivo.exists():
         return None
@@ -351,7 +384,7 @@ def relatorio(tab, anc, saida: Path, sa=None) -> None:
         txt.append("\nSe a DP de busca dá ΔV muito maior que a DP original para a mesma sequência, a diferença "
                    "vem da avaliação (janela de tempo e grade), não da meta-heurística.\n")
     txt.append("## Arquivos\n- `tabela_principal.csv`, `tabela_ancora.csv`\n- `01_deltav_*.png`, "
-               "`02_razao_referencia.png`, `03_convergencia_*.png`, `04_ancora.png`, `05_distribuicao_*.png`, `06_ganho_tabu_sa.png`\n- `tabela_diagnostico_sa.csv`\n")
+               "`02_razao_referencia.png`, `03_convergencia_*.png`, `04_ancora.png`, `05_distribuicao_*.png`, `06_ganho_tabu_sa.png`, `07_etapas_da_busca.png`\n- `tabela_diagnostico_sa.csv`\n")
     (saida / "RELATORIO.md").write_text("\n".join(txt), encoding="utf-8")
 
 
@@ -380,6 +413,7 @@ def main() -> None:
     grafico_razao(tab, saida)
     grafico_convergencia(metricas, saida)
     grafico_distribuicao(runs, saida)
+    grafico_etapas(runs, metricas, saida)
     ganho = ganho_tabu_sa(runs, metricas)
     grafico_ganho(ganho, saida)
     sa = tabela_sa(runs, ganho)

@@ -65,5 +65,5 @@ Se a DP de busca dá ΔV muito maior que a DP original para a mesma sequência, 
 
 ## Arquivos
 - `tabela_principal.csv`, `tabela_ancora.csv`
-- `01_deltav_*.png`, `02_razao_referencia.png`, `03_convergencia_*.png`, `04_ancora.png`, `05_distribuicao_*.png`, `06_ganho_tabu_sa.png`
+- `01_deltav_*.png`, `02_razao_referencia.png`, `03_convergencia_*.png`, `04_ancora.png`, `05_distribuicao_*.png`, `06_ganho_tabu_sa.png`, `07_etapas_da_busca.png`
 - `tabela_diagnostico_sa.csv`
