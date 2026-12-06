@@ -195,11 +195,10 @@ def grafico_convergencia(metricas: dict, saida: Path) -> None:
         fig, ax = plt.subplots(figsize=(7.5, 4.4))
         for label in sorted({l for (l, p, kk, _) in metricas if (p, kk) == (prob, k)}):
             series = [m for (l, p, kk, _), m in metricas.items() if (l, p, kk) == (label, prob, k)]
-            # só o trecho em que TODOS os trials têm dados (senão a média "salta" quando trials entram/saem)
+            # Janela comum: começa quando TODOS os trials já têm dado; depois do fim de um trial,
+            # mantém o último valor (o melhor encontrado continua valendo).
             ini = max(m["dp_evaluations"].min() for m in series)
-            fim = min(m["dp_evaluations"].max() for m in series)
-            if fim <= ini:
-                continue
+            fim = max(m["dp_evaluations"].max() for m in series)
             grade = np.linspace(ini, fim, 80)
             curvas = np.array([melhor_acumulado(m, grade) for m in series])
             media, desvio = np.nanmean(curvas, axis=0), np.nanstd(curvas, axis=0)

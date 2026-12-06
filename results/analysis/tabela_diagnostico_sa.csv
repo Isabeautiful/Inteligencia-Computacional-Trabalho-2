@@ -1,7 +1,7 @@
 problem,k,label,piores_aceitos,reaquecimentos,T0_m_s,vizinhos_viaveis_pct,ganho_tabu_sa_pct,metodo
-GTOC11,35,hibrido_adaptativa,50.0,8.0,810342.62,99.98,0.0,Híbrido Beam+Tabu+SA (janela adaptativa)
-GTOC11,35,hibrido_fixa,47.6,8.0,220195.7,100.0,0.0,Híbrido Beam+Tabu+SA (janela fixa)
-GTOC11,40,hibrido_adaptativa,45.4,8.0,420161.76,100.0,0.0,Híbrido Beam+Tabu+SA (janela adaptativa)
-GTOC11,40,hibrido_fixa,52.4,8.0,257449.5,100.0,0.0,Híbrido Beam+Tabu+SA (janela fixa)
-GTOC4,49,hibrido_adaptativa,50.0,8.0,485499.77,100.0,0.0,Híbrido Beam+Tabu+SA (janela adaptativa)
-GTOC4,49,hibrido_fixa,53.2,8.0,572845.72,100.0,0.0,Híbrido Beam+Tabu+SA (janela fixa)
+GTOC11,35,hibrido_adaptativa,10.4,5.2,6548.31,99.9,9.9,Híbrido Beam+Tabu+SA (janela adaptativa)
+GTOC11,35,hibrido_fixa,13.6,6.2,5292.95,99.91,3.78,Híbrido Beam+Tabu+SA (janela fixa)
+GTOC11,40,hibrido_adaptativa,15.2,5.8,8312.5,99.9,10.36,Híbrido Beam+Tabu+SA (janela adaptativa)
+GTOC11,40,hibrido_fixa,13.6,5.6,7328.01,99.79,4.69,Híbrido Beam+Tabu+SA (janela fixa)
+GTOC4,49,hibrido_adaptativa,4.0,7.6,8202.57,99.01,1.15,Híbrido Beam+Tabu+SA (janela adaptativa)
+GTOC4,49,hibrido_fixa,4.8,7.8,10119.18,99.09,0.65,Híbrido Beam+Tabu+SA (janela fixa)

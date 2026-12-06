@@ -4,18 +4,18 @@ Feasible: yes
 Asteroid targets including rendezvous: 49
 Flybys before rendezvous: 48
 Successful beam restarts: 2
-Raw calibrated initial temperature (m/s): 568991
-Used initial temperature (m/s): 568991
-Temperature calibration samples: 24
-Positive delta samples: 24
-Temperature clamped: no
-DP sequence evaluation calls (including final refinement): 1341231
-DP cache hits: 10523
-Cached prefix lower-bound prunes: 3720
-Duplicate neighbors skipped: 0
-Generated neighbors: 800
-Feasible neighbors: 800
-Accepted worse moves: 56
+Raw calibrated initial temperature (m/s): 641573
+Used initial temperature (m/s): 9532.97
+Temperature calibration samples: 120
+Positive delta samples: 120
+Temperature clamped: yes
+DP sequence evaluation calls (including final refinement): 1354127
+DP cache hits: 11219
+Cached prefix lower-bound prunes: 3756
+Duplicate neighbors skipped: 23
+Generated neighbors: 3977
+Feasible neighbors: 3941
+Accepted worse moves: 5
 Reheating events: 8
 Total Delta-V (m/s): 237764.577505
 Sequence: -3 -> 1172 -> 488 -> 1005 -> 784 -> 391 -> 21 -> 423 -> 790 -> 333 -> 599 -> 635 -> 287 -> 274 -> 109 -> 1279 -> 954 -> 1090 -> 243 -> 1301 -> 1133 -> 498 -> 1099 -> 1125 -> 124 -> 483 -> 860 -> 1004 -> 628 -> 917 -> 238 -> 1030 -> 1053 -> 898 -> 266 -> 529 -> 788 -> 495 -> 1221 -> 926 -> 856 -> 612 -> 851 -> 651 -> 1419 -> 994 -> 1128 -> 627 -> 344 -> 970

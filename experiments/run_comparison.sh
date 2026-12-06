@@ -21,7 +21,7 @@ PRESET="${PRESET:-forte}"
 # params_beam <problema>  ->  "vizinhos_orbitais reinicios largura amostras vizinhos_por_iteracao"
 params_beam() {
   if [[ "$PRESET" == "rapido" ]]; then echo "30 3 4 10 8"; return; fi
-  if [[ "$1" == "4" ]]; then echo "60 3 16 120 8"; else echo "60 3 8 60 8"; fi
+  if [[ "$1" == "4" ]]; then echo "60 3 16 120 40"; else echo "60 3 8 60 40"; fi
 }
 
 for exe in metaheuristic anchor_reference_sequence; do

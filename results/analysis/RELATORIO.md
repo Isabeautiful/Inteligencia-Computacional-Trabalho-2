@@ -4,37 +4,37 @@
 
 | Problema | k | Método | Viáveis | ΔV busca (mediana, m/s) | ΔV refinado (melhor, m/s) | ΔV ref. Zhong (mediana, m/s) | Razão vs ref. | Avaliações DP | Tempo (s) |
 |---|---|---|---|---|---|---|---|---|---|
-| GTOC11 | 35 | Aleatório (mesmo orçamento) | 5/5 | 4,099,670 | 906,290 | 13,945 | 65.0x | 51,248 | 123.4 |
-| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela adaptativa) | 5/5 | 249,603 | 100,527 | 13,945 | 7.2x | 48,632 | 74.5 |
-| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela fixa) | 5/5 | 179,914 | 125,692 | 13,945 | 9.0x | 48,788 | 65.9 |
-| GTOC11 | 40 | Aleatório (mesmo orçamento) | 5/5 | 4,777,055 | 1,622,121 | 16,497 | 98.3x | 58,433 | 105.1 |
-| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela adaptativa) | 5/5 | 299,812 | 125,897 | 16,497 | 7.6x | 55,636 | 45.3 |
-| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela fixa) | 5/5 | 241,688 | 197,428 | 16,497 | 12.0x | 55,517 | 61.9 |
-| GTOC4 | 49 | Aleatório (mesmo orçamento) | 5/5 | 5,746,999 | 2,099,930 | 26,167 | 80.2x | 283,085 | 9.9 |
-| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela adaptativa) | 5/5 | 289,541 | 108,997 | 26,167 | 4.2x | 266,784 | 12.7 |
-| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela fixa) | 5/5 | 334,471 | 237,765 | 26,167 | 9.1x | 268,246 | 78.5 |
+| GTOC11 | 35 | Aleatório (mesmo orçamento) | 5/5 | 4,099,670 | 906,290 | 13,945 | 65.0x | 54,533 | 113.3 |
+| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela adaptativa) | 5/5 | 242,594 | 92,352 | 13,945 | 6.6x | 51,463 | 79.6 |
+| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela fixa) | 5/5 | 173,265 | 123,311 | 13,945 | 8.8x | 51,677 | 76.1 |
+| GTOC11 | 40 | Aleatório (mesmo orçamento) | 5/5 | 4,777,055 | 1,622,121 | 16,497 | 98.3x | 61,737 | 104.1 |
+| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela adaptativa) | 5/5 | 255,784 | 118,735 | 16,497 | 7.2x | 58,636 | 46.5 |
+| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela fixa) | 5/5 | 238,525 | 185,436 | 16,497 | 11.2x | 58,447 | 73.9 |
+| GTOC4 | 49 | Aleatório (mesmo orçamento) | 5/5 | 5,746,999 | 2,099,930 | 26,167 | 80.2x | 286,387 | 9.4 |
+| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela adaptativa) | 5/5 | 289,541 | 108,997 | 26,167 | 4.2x | 269,268 | 11.5 |
+| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela fixa) | 5/5 | 334,471 | 237,765 | 26,167 | 9.1x | 270,825 | 82.3 |
 
 **Como ler:** *ΔV busca* é o custo na DP barata usada durante a busca; *ΔV refinado* é o melhor lote depois do refinamento final; *Razão vs ref.* divide o ΔV refinado pela mediana da DP de Zhong para trajetórias do mesmo tamanho. As sequências **não são as mesmas**: a razão mede o quão longe a busca ficou da referência, não uma comparação direta entre missões equivalentes.
 
 ## O híbrido ganha do sorteio?
 
-- GTOC11 k=35: Híbrido Beam+Tabu+SA (janela adaptativa) é 9.0x melhor que Aleatório (mesmo orçamento) (100,527 vs 906,290 m/s; ~48,632 vs ~51,248 avaliações da DP).
-- GTOC11 k=35: Híbrido Beam+Tabu+SA (janela fixa) é 7.2x melhor que Aleatório (mesmo orçamento) (125,692 vs 906,290 m/s; ~48,788 vs ~51,248 avaliações da DP).
-- GTOC11 k=40: Híbrido Beam+Tabu+SA (janela adaptativa) é 12.9x melhor que Aleatório (mesmo orçamento) (125,897 vs 1,622,121 m/s; ~55,636 vs ~58,433 avaliações da DP).
-- GTOC11 k=40: Híbrido Beam+Tabu+SA (janela fixa) é 8.2x melhor que Aleatório (mesmo orçamento) (197,428 vs 1,622,121 m/s; ~55,517 vs ~58,433 avaliações da DP).
-- GTOC4 k=49: Híbrido Beam+Tabu+SA (janela adaptativa) é 19.3x melhor que Aleatório (mesmo orçamento) (108,997 vs 2,099,930 m/s; ~266,784 vs ~283,085 avaliações da DP).
-- GTOC4 k=49: Híbrido Beam+Tabu+SA (janela fixa) é 8.8x melhor que Aleatório (mesmo orçamento) (237,765 vs 2,099,930 m/s; ~268,246 vs ~283,085 avaliações da DP).
+- GTOC11 k=35: Híbrido Beam+Tabu+SA (janela adaptativa) é 9.8x melhor que Aleatório (mesmo orçamento) (92,352 vs 906,290 m/s; ~51,463 vs ~54,533 avaliações da DP).
+- GTOC11 k=35: Híbrido Beam+Tabu+SA (janela fixa) é 7.3x melhor que Aleatório (mesmo orçamento) (123,311 vs 906,290 m/s; ~51,677 vs ~54,533 avaliações da DP).
+- GTOC11 k=40: Híbrido Beam+Tabu+SA (janela adaptativa) é 13.7x melhor que Aleatório (mesmo orçamento) (118,735 vs 1,622,121 m/s; ~58,636 vs ~61,737 avaliações da DP).
+- GTOC11 k=40: Híbrido Beam+Tabu+SA (janela fixa) é 8.7x melhor que Aleatório (mesmo orçamento) (185,436 vs 1,622,121 m/s; ~58,447 vs ~61,737 avaliações da DP).
+- GTOC4 k=49: Híbrido Beam+Tabu+SA (janela adaptativa) é 19.3x melhor que Aleatório (mesmo orçamento) (108,997 vs 2,099,930 m/s; ~269,268 vs ~286,387 avaliações da DP).
+- GTOC4 k=49: Híbrido Beam+Tabu+SA (janela fixa) é 8.8x melhor que Aleatório (mesmo orçamento) (237,765 vs 2,099,930 m/s; ~270,825 vs ~286,387 avaliações da DP).
 
 ## Diagnóstico do Tabu/SA
 
 | Problema | k | Método | Ganho do Tabu/SA (%) | Piores aceitos | Reaquecimentos | T0 (m/s) | Vizinhos viáveis (%) |
 |---|---|---|---|---|---|---|---|
-| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela adaptativa) | 0.0 | 50.0 | 8.0 | 810,343 | 100 |
-| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela fixa) | 0.0 | 47.6 | 8.0 | 220,196 | 100 |
-| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela adaptativa) | 0.0 | 45.4 | 8.0 | 420,162 | 100 |
-| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela fixa) | 0.0 | 52.4 | 8.0 | 257,450 | 100 |
-| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela adaptativa) | 0.0 | 50.0 | 8.0 | 485,500 | 100 |
-| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela fixa) | 0.0 | 53.2 | 8.0 | 572,846 | 100 |
+| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela adaptativa) | 9.9 | 10.4 | 5.2 | 6,548 | 100 |
+| GTOC11 | 35 | Híbrido Beam+Tabu+SA (janela fixa) | 3.8 | 13.6 | 6.2 | 5,293 | 100 |
+| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela adaptativa) | 10.4 | 15.2 | 5.8 | 8,312 | 100 |
+| GTOC11 | 40 | Híbrido Beam+Tabu+SA (janela fixa) | 4.7 | 13.6 | 5.6 | 7,328 | 100 |
+| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela adaptativa) | 1.1 | 4.0 | 7.6 | 8,203 | 99 |
+| GTOC4 | 49 | Híbrido Beam+Tabu+SA (janela fixa) | 0.7 | 4.8 | 7.8 | 10,119 | 99 |
 
 *Ganho do Tabu/SA* = quanto o melhor ΔV da busca cai desde a 1ª iteração (solução do Beam) até o fim. Valores baixos mostram que quem faz o trabalho é o Beam.
 

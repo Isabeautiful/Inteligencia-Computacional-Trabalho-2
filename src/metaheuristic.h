@@ -58,6 +58,15 @@ struct Config {
     // (18000 m/s) cortava a T0 calibrada (~3e5 m/s) e transformava o SA em busca gulosa.
     double maximumTemperature = 1.0e12;
     double reheatingFraction = 0.55;
+    // T0 nunca passa desta fracao do ΔV da solucao corrente (0 = sem limite). Sem isso a T0
+    // calibrada fica do tamanho da propria solucao e o SA vira passeio aleatorio.
+    double maxTemperatureFraction = 0.03;
+    // No reaquecimento, volta para a melhor solucao encontrada.
+    bool returnToBestOnReheat = true;
+    // Vizinhanca focada no fim da rota: mudar etapas finais preserva o prefixo (barato e
+    // com ΔV menor). tailBias = probabilidade de escolher posicao entre as ultimas tailFraction.
+    double tailBias = 0.7;
+    double tailFraction = 0.3;
 
     // A poda por prefixo so usa custos de prefixos ja calculados pela DP.
     // Assim, a poda nao faz uma chamada DP extra e usa uma cota inferior valida:

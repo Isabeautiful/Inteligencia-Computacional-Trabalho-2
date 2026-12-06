@@ -265,6 +265,14 @@ HybridTabuSA::Move HybridTabuSA::makeMove(const std::vector<int>& sequence,
     Move move;
     if (sequence.size() < 2 || asteroidPool.size() <= sequence.size() - 1) return move;
 
+    // Posicao em [1, lastPos], com preferencia pelas ultimas etapas da rota.
+    const auto pickPosition = [&](int lastPos) {
+        int low = 1;
+        if (lastPos > 3 && std::uniform_real_distribution<double>(0.0, 1.0)(rng) < config_.tailBias)
+            low = std::max(1, lastPos - static_cast<int>(std::ceil(config_.tailFraction * lastPos)) + 1);
+        return std::uniform_int_distribution<int>(low, lastPos)(rng);
+    };
+
     int type = forcedType;
     if (type < 0) {
         // Pesos: substituicao/insercao recebem metade dos movimentos para
@@ -277,12 +285,10 @@ HybridTabuSA::Move HybridTabuSA::makeMove(const std::vector<int>& sequence,
 
     if (type == static_cast<int>(MoveType::Replace) || type == static_cast<int>(MoveType::Insert)) {
         const int lastPos = static_cast<int>(sequence.size()) - 1;
-        std::uniform_int_distribution<int> posPick(1, lastPos);
         move.type = static_cast<MoveType>(type);
-        move.i = posPick(rng);
+        move.i = pickPosition(lastPos);
         if (move.type == MoveType::Insert) {
-            std::uniform_int_distribution<int> insertPick(1, lastPos);
-            move.j = insertPick(rng);
+            move.j = pickPosition(lastPos);
         } else {
             move.j = move.i;
         }
@@ -299,10 +305,10 @@ HybridTabuSA::Move HybridTabuSA::makeMove(const std::vector<int>& sequence,
         return move;
     }
 
-    std::uniform_int_distribution<int> indexPick(1, static_cast<int>(sequence.size()) - 1);
-    int i = indexPick(rng);
-    int j = indexPick(rng);
-    while (j == i) j = indexPick(rng);
+    const int lastIndex = static_cast<int>(sequence.size()) - 1;
+    int i = pickPosition(lastIndex);
+    int j = pickPosition(lastIndex);
+    while (j == i) j = pickPosition(lastIndex);
     move.type = static_cast<MoveType>(type);
     if (move.type != MoveType::Relocate && i > j) std::swap(i, j);
     move.i = i;
@@ -457,6 +463,9 @@ SearchResult HybridTabuSA::run(int initialBodyId, const std::vector<int>& astero
     std::size_t positiveDeltaSamples = 0;
     double temperature = calibrateTemperature(currentSequence, asteroidPool, currentEvaluation, rng,
                                                rawTemperature, calibrationSamples, positiveDeltaSamples);
+    if (config_.maxTemperatureFraction > 0.0)
+        temperature = std::min(temperature, std::max(config_.minimumTemperature,
+                                config_.maxTemperatureFraction * currentEvaluation.totalDeltaVMps));
     output.rawCalibratedTemperatureMps = rawTemperature;
     output.calibratedInitialTemperatureMps = temperature;
     output.temperatureCalibrationSamples = calibrationSamples;
@@ -557,6 +566,10 @@ SearchResult HybridTabuSA::run(int initialBodyId, const std::vector<int>& astero
             temperature = std::max(temperature, reheatedTemperature);
             iterationsWithoutBest = 0;
             iterationsSinceReheat = 0;
+            if (config_.returnToBestOnReheat) {
+                currentSequence = bestSequence;
+                currentEvaluation = bestEvaluation;
+            }
             reheated = true;
             ++reheatingEvents_;
         }

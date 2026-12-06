@@ -9,8 +9,8 @@ Used initial temperature (m/s): 0
 Temperature calibration samples: 0
 Positive delta samples: 0
 Temperature clamped: no
-DP sequence evaluation calls (including final refinement): 1415425
-DP cache hits: 5865
+DP sequence evaluation calls (including final refinement): 1431934
+DP cache hits: 5946
 Cached prefix lower-bound prunes: 0
 Duplicate neighbors skipped: 0
 Generated neighbors: 0

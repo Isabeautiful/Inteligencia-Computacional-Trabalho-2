@@ -1,24 +1,24 @@
 
 [GTOC11] Execucao 1/5 | alvos=35 | iteracoes=100 | semente=42
-  viavel: ΔV busca=4.66036e+06 m/s | chamadas DP por sequencia=51236 | transicoes DP calculadas=8425279 | camadas prefixo reutilizadas=939612 | cache sequencias=1054 | cache prefixos DP=51223 | evicoes cache prefixos=46115 | poda por cota=0 | T0 usada=0 m/s
+  viavel: ΔV busca=4.54923e+06 m/s | chamadas DP por sequencia=54525 | transicoes DP calculadas=8967506 | camadas prefixo reutilizadas=999980 | cache sequencias=1125 | cache prefixos DP=54512 | evicoes cache prefixos=49343 | poda por cota=0 | T0 usada=0 m/s
 
 [GTOC11] Execucao 2/5 | alvos=35 | iteracoes=100 | semente=104771
-  viavel: ΔV busca=4.09967e+06 m/s | chamadas DP por sequencia=51255 | transicoes DP calculadas=9497294 | camadas prefixo reutilizadas=940826 | cache sequencias=1105 | cache prefixos DP=51242 | evicoes cache prefixos=46133 | poda por cota=0 | T0 usada=0 m/s
+  viavel: ΔV busca=4.09967e+06 m/s | chamadas DP por sequencia=54537 | transicoes DP calculadas=10105153 | camadas prefixo reutilizadas=1001170 | cache sequencias=1183 | cache prefixos DP=54524 | evicoes cache prefixos=49360 | poda por cota=0 | T0 usada=0 m/s
 
 [GTOC11] Execucao 3/5 | alvos=35 | iteracoes=100 | semente=209500
-  viavel: ΔV busca=4.02473e+06 m/s | chamadas DP por sequencia=51250 | transicoes DP calculadas=8417691 | camadas prefixo reutilizadas=940222 | cache sequencias=1075 | cache prefixos DP=51237 | evicoes cache prefixos=46129 | poda por cota=0 | T0 usada=0 m/s
+  viavel: ΔV busca=4.02473e+06 m/s | chamadas DP por sequencia=54541 | transicoes DP calculadas=8958755 | camadas prefixo reutilizadas=1000592 | cache sequencias=1144 | cache prefixos DP=54528 | evicoes cache prefixos=49356 | poda por cota=0 | T0 usada=0 m/s
 
 [GTOC11] Execucao 4/5 | alvos=35 | iteracoes=100 | semente=314229
-  viavel: ΔV busca=1.16595e+06 m/s | chamadas DP por sequencia=51252 | transicoes DP calculadas=14108531 | camadas prefixo reutilizadas=939670 | cache sequencias=1038 | cache prefixos DP=51239 | evicoes cache prefixos=46112 | poda por cota=0 | T0 usada=0 m/s
+  viavel: ΔV busca=1.16595e+06 m/s | chamadas DP por sequencia=54528 | transicoes DP calculadas=15016217 | camadas prefixo reutilizadas=1000010 | cache sequencias=1122 | cache prefixos DP=54515 | evicoes cache prefixos=49334 | poda por cota=0 | T0 usada=0 m/s
 
 [GTOC11] Execucao 5/5 | alvos=35 | iteracoes=100 | semente=418958
-  viavel: ΔV busca=5.82608e+06 m/s | chamadas DP por sequencia=51249 | transicoes DP calculadas=7064434 | camadas prefixo reutilizadas=939668 | cache sequencias=1041 | cache prefixos DP=51236 | evicoes cache prefixos=46105 | poda por cota=0 | T0 usada=0 m/s
+  viavel: ΔV busca=5.82608e+06 m/s | chamadas DP por sequencia=54535 | transicoes DP calculadas=7519134 | camadas prefixo reutilizadas=1000032 | cache sequencias=1115 | cache prefixos DP=54522 | evicoes cache prefixos=49330 | poda por cota=0 | T0 usada=0 m/s
 
 Melhor resultado GTOC11 k=35:
   alvos incluindo rendezvous: 35
   flybys antes do rendezvous: 34
   melhor ΔV refinado: 906290 m/s
-  chamadas DP por sequencia (incl. refinamento): 256243 | transicoes DP calculadas na busca: 47513229 | camadas DP reutilizadas: 4699998 | cache hits: 5313 | podas por cota: 0
+  chamadas DP por sequencia (incl. refinamento): 272667 | transicoes DP calculadas na busca: 50566765 | camadas DP reutilizadas: 5001784 | cache hits: 5689 | podas por cota: 0
   T0 bruta/usada: 0/0 m/s | amostras positivas=0 | limite aplicado=nao
-  viaveis: 5/5 | tempo total: 621.197 s
+  viaveis: 5/5 | tempo total: 570.67 s
   resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/aleatorio_adaptativa/results_GTOC11_k35
