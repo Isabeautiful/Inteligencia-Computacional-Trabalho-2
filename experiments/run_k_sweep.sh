@@ -48,4 +48,4 @@ done
 
 echo
 echo "Varredura concluída. Resumo: $SWEEP_DIR/sweep_summary.csv"
-echo "Resultados detalhados em $RAW/results_GTOC${PROBLEM}_k*/"
+echo "Resultados detalhados em $RAW/hibrido_adaptativa/results_GTOC${PROBLEM}_k*/"

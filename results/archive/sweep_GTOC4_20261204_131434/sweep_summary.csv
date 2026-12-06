@@ -1,3 +1,0 @@
-problem,k,trials,iterations,base_seed,feasible_trials,best_dv_refined_m_s,dp_sequence_evaluations,total_runtime_s,exit_code
-GTOC4,2,30,100,42,30,1602.82630037,21110,32.685485449,0
-GTOC4,3,30,100,42,30,3758.72585886,27304,56.643218799,0

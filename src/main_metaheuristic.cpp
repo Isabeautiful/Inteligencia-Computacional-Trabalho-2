@@ -14,9 +14,12 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -27,7 +30,7 @@ using multiflyby::SearchResult;
 namespace {
 
 constexpr double MAX_DV_THRESHOLD = 1.0e8;
-constexpr const char* ALGORITHM_VERSION = "3.1-incremental-prefix-dp-beam-tabu-sa";
+constexpr const char* ALGORITHM_VERSION = "3.2-incremental-prefix-dp-beam-tabu-sa";
 
 Evaluation evaluateWithDP(const std::vector<int>& sequence,
                           bool refineSolution,
@@ -72,6 +75,65 @@ Evaluation evaluateWithDP(const std::vector<int>& sequence,
     return evaluation;
 }
 
+// Indice de vizinhanca orbital. Mede a "distancia" entre orbitas como
+//   |da|/a_medio + |de| + inclinacao relativa entre os planos orbitais (rad),
+// que e o que mais pesa no DeltaV para ir de um asteroide a outro. Os K mais
+// proximos de cada asteroide sao calculados sob demanda e guardados em cache.
+class NeighborIndex {
+public:
+    NeighborIndex(int problem, const std::vector<int>& pool, std::size_t k)
+        : problem_(problem), k_(k), pool_(pool) {
+        elements_.resize(pool.size());
+        for (std::size_t n = 0; n < pool.size(); ++n) elements_[n] = elementsOf(pool[n]);
+    }
+
+    const std::vector<int>& near(int id) {
+        const auto found = cache_.find(id);
+        if (found != cache_.end()) return found->second;
+        const Orbit ref = elementsOf(id);
+        std::vector<std::pair<double, int>> scored;
+        scored.reserve(pool_.size());
+        for (std::size_t n = 0; n < pool_.size(); ++n) {
+            if (pool_[n] == id) continue;
+            scored.emplace_back(distance(ref, elements_[n]), pool_[n]);
+        }
+        const std::size_t keep = std::min(k_, scored.size());
+        std::partial_sort(scored.begin(), scored.begin() + static_cast<std::ptrdiff_t>(keep), scored.end());
+        std::vector<int> ids(keep);
+        for (std::size_t n = 0; n < keep; ++n) ids[n] = scored[n].second;
+        return cache_.emplace(id, std::move(ids)).first->second;
+    }
+
+private:
+    struct Orbit { double a, e, inc, raan; };
+
+    Orbit elementsOf(int id) const {
+        if (id >= 0) {
+            if (problem_ == 4) return {asteroid_data[id][0], asteroid_data[id][1], asteroid_data[id][2], asteroid_data[id][3]};
+            return {data_GTOC11[id][0], data_GTOC11[id][1], data_GTOC11[id][2], data_GTOC11[id][3]};
+        }
+        double coe[6] = {0, 0, 0, 0, 0, 0};  // corpo inicial (Terra)
+        if (problem_ == 4) getcoe_Earth(coe, id, 0.0);
+        else getcoe_GTOC11(coe, id, 0.0);                // devolve a em metros
+        if (problem_ == 11) coe[0] /= GTOC11_AU;          // mesma unidade (UA) de data_GTOC11
+        return {coe[0], coe[1], coe[2], coe[3]};
+    }
+
+    static double distance(const Orbit& x, const Orbit& y) {
+        const double meanA = 0.5 * (x.a + y.a);
+        const double c = std::cos(x.inc) * std::cos(y.inc) +
+                         std::sin(x.inc) * std::sin(y.inc) * std::cos(x.raan - y.raan);
+        const double relativeInclination = std::acos(std::clamp(c, -1.0, 1.0));
+        return std::fabs(x.a - y.a) / meanA + std::fabs(x.e - y.e) + relativeInclination;
+    }
+
+    int problem_;
+    std::size_t k_;
+    const std::vector<int>& pool_;
+    std::vector<Orbit> elements_;
+    std::unordered_map<int, std::vector<int>> cache_;
+};
+
 int parseInt(const char* text, const std::string& name) {
     try {
         std::size_t used = 0;
@@ -94,6 +156,26 @@ int main(int argc, char* argv[]) {
         const int iterations = (argc > 4) ? parseInt(argv[4], "iteracoes") : 100;
         const unsigned long long baseSeed = (argc > 5)
             ? static_cast<unsigned long long>(std::stoull(argv[5])) : 42ULL;
+        // Opcoes novas (todas opcionais, na ordem):
+        //   janela    = fixa | adaptativa   (padrao: adaptativa)
+        //   algoritmo = hibrido | aleatorio (padrao: hibrido)
+        //   grade     = pontos de tempo por etapa na busca (padrao: 7)
+        const std::string windowMode = (argc > 6) ? argv[6] : "adaptativa";
+        const std::string algorithm = (argc > 7) ? argv[7] : "hibrido";
+        const int searchGridPoints = (argc > 8) ? parseInt(argv[8], "grade") : 7;
+        if (windowMode != "fixa" && windowMode != "adaptativa")
+            throw std::invalid_argument("janela deve ser 'fixa' ou 'adaptativa'.");
+        if (algorithm != "hibrido" && algorithm != "aleatorio")
+            throw std::invalid_argument("algoritmo deve ser 'hibrido' ou 'aleatorio'.");
+        if (searchGridPoints < 3) throw std::invalid_argument("grade deve ser >= 3.");
+        const int neighborhoodSize = (argc > 9) ? parseInt(argv[9], "vizinhanca") : 30;
+        if (neighborhoodSize < 0) throw std::invalid_argument("vizinhanca deve ser >= 0 (0 = sem filtro).");
+        // Parametros do Beam e do Tabu/SA (opcionais, argumentos 10 a 13).
+        const int optBeamRestarts = (argc > 10) ? parseInt(argv[10], "beam_reinicios") : 3;
+        const int optBeamWidth = (argc > 11) ? parseInt(argv[11], "beam_largura") : 4;
+        const int optBeamSamples = (argc > 12) ? parseInt(argv[12], "beam_amostras") : 10;
+        const int optNeighbors = (argc > 13) ? parseInt(argv[13], "vizinhos_por_iteracao") : 8;
+        const std::string runLabel = algorithm + "_" + windowMode + (neighborhoodSize == 0 ? "_semvizinhos" : "");
 
         if (problem != 4 && problem != 11)
             throw std::invalid_argument("O problema deve ser 4 (GTOC4) ou 11 (GTOC11).");
@@ -136,14 +218,16 @@ int main(int argc, char* argv[]) {
         dp_metaheuristic_time_end = missionEnd;
         dp_metaheuristic_max_leg_seconds = maxLegSeconds;
         // Malha barata e uniforme durante a busca; a melhor rota recebe refinamento adaptativo completo.
-        dp_metaheuristic_grid_points = 7;
+        dp_metaheuristic_grid_points = searchGridPoints;
+        dp_metaheuristic_adaptive_windows = (windowMode == "adaptativa");
+        dp_metaheuristic_total_stages = asteroidCount + 1;
 
         const double stageGap = std::min(
             0.5 * maxLegSeconds,
             (missionEnd - missionStart) / (2.0 * static_cast<double>(asteroidCount)));
         dp_metaheuristic_stage_gap = stageGap;
 
-        const fs::path outputDirectory = fs::path("results") / "raw" / ("results_" + problemName + "_k" + std::to_string(asteroidCount));
+        const fs::path outputDirectory = fs::path("results") / "raw" / runLabel / ("results_" + problemName + "_k" + std::to_string(asteroidCount));
         fs::create_directories(outputDirectory);
         // Evita que uma execucao nova seja contaminada por CSVs de uma execucao antiga
         // com numero diferente de trials (principalmente trial_N_metrics.csv excedentes).
@@ -157,6 +241,10 @@ int main(int argc, char* argv[]) {
                 fs::remove(entry.path());
             }
         }
+
+        std::unique_ptr<NeighborIndex> neighborIndex;
+        if (neighborhoodSize > 0)
+            neighborIndex = std::make_unique<NeighborIndex>(problem, asteroidPool, static_cast<std::size_t>(neighborhoodSize));
 
         std::mt19937_64 masterRng(baseSeed);
         const double maxOriginOffset = std::max(
@@ -186,7 +274,7 @@ int main(int argc, char* argv[]) {
                    "reheating_events,runtime_seconds,successful_beam_restarts,raw_temperature_m_s,used_temperature_m_s,"
                    "temperature_calibration_samples,temperature_positive_delta_samples,temperature_was_clamped,"
                    "beam_width,beam_candidate_samples,beam_restarts,neighbors_per_iteration,tabu_tenure,cooling_rate,"
-                   "dp_grid_points\n";
+                   "dp_grid_points,algorithm,window_mode\n";
         summary << std::setprecision(12);
 
         for (int trial = 1; trial <= trials; ++trial) {
@@ -198,10 +286,10 @@ int main(int argc, char* argv[]) {
             multiflyby::Config config;
             config.asteroidCount = asteroidCount;
             config.iterations = iterations;
-            config.neighborsPerIteration = 8;
-            config.beamWidth = 4;
-            config.beamCandidateSamples = 10;
-            config.beamRestarts = 3;
+            config.neighborsPerIteration = optNeighbors;
+            config.beamWidth = optBeamWidth;
+            config.beamCandidateSamples = optBeamSamples;
+            config.beamRestarts = optBeamRestarts;
             config.tabuTenure = 14;
             config.stagnationLimit = 12;
             config.reheatingStagnation = 12;
@@ -209,20 +297,34 @@ int main(int argc, char* argv[]) {
             config.targetInitialAcceptance = 0.60;
             config.coolingRate = 0.94;
             config.minimumTemperature = 10.0;
-            config.maximumTemperature = 18000.0;
+            // maximumTemperature: usa o padrao (sem clamp) definido em metaheuristic.h.
             config.reheatingFraction = 0.55;
             config.useCachedPrefixLowerBound = true;
             config.randomSeed = seed;
 
             multiflyby::IncrementalDPCache incrementalDPCache;
+            multiflyby::NeighborProvider provider = nullptr;
+            if (neighborIndex) provider = [&neighborIndex](int id) -> const std::vector<int>& { return neighborIndex->near(id); };
             HybridTabuSA optimizer(config, [&incrementalDPCache](const std::vector<int>& sequence, bool terminalRendezvous) {
                 return evaluateWithDP(sequence, false, terminalRendezvous, &incrementalDPCache);
-            });
+            }, provider);
 
             std::cout << "\n[" << problemName << "] Execucao " << trial << "/" << trials
                       << " | alvos=" << asteroidCount << " | iteracoes=" << iterations
                       << " | semente=" << seed << '\n';
-            SearchResult current = optimizer.run(initialBodyId, asteroidPool);
+            SearchResult current;
+            if (algorithm == "hibrido") {
+                current = optimizer.run(initialBodyId, asteroidPool);
+            } else {
+                // Mesmo orcamento (aprox.) de avaliacoes de sequencia que o hibrido gasta:
+                // Beam + calibracao de T0 + vizinhos das iteracoes.
+                const std::size_t budget =
+                    static_cast<std::size_t>(config.beamRestarts) * static_cast<std::size_t>(asteroidCount) *
+                        static_cast<std::size_t>(config.beamWidth) * static_cast<std::size_t>(config.beamCandidateSamples) +
+                    static_cast<std::size_t>(iterations) * static_cast<std::size_t>(config.neighborsPerIteration) +
+                    static_cast<std::size_t>(std::max(16, config.neighborsPerIteration * 3));
+                current = optimizer.runRandomBaseline(initialBodyId, asteroidPool, budget);
+            }
             const auto trialEnd = std::chrono::steady_clock::now();
             const double trialSeconds = std::chrono::duration<double>(trialEnd - trialStart).count();
             const multiflyby::IncrementalDPStats dpStats = incrementalDPCache.stats();
@@ -257,7 +359,7 @@ int main(int argc, char* argv[]) {
                     << (current.temperatureWasClamped ? 1 : 0) << ','
                     << config.beamWidth << ',' << config.beamCandidateSamples << ',' << config.beamRestarts << ','
                     << config.neighborsPerIteration << ',' << config.tabuTenure << ',' << config.coolingRate << ','
-                    << dp_metaheuristic_grid_points << '\n';
+                    << dp_metaheuristic_grid_points << ',' << algorithm << ',' << windowMode << '\n';
 
             if (current.success) {
                 ++feasibleTrials;
@@ -309,7 +411,7 @@ int main(int argc, char* argv[]) {
                  "prefix_bound_prunes,dp_stage_layers_computed_search,dp_transition_evaluations_search,"
                  "dp_prefix_layers_reused_search,dp_prefix_cache_hits_search,dp_prefix_cache_evictions_search,total_runtime_seconds,"
                  "successful_beam_restarts,raw_temperature_m_s,used_temperature_m_s,"
-                 "temperature_calibration_samples,temperature_positive_delta_samples,temperature_was_clamped\n";
+                 "temperature_calibration_samples,temperature_positive_delta_samples,temperature_was_clamped,algorithm,window_mode\n";
         batch << std::setprecision(12) << ALGORITHM_VERSION << ',' << problemName << ',' << asteroidCount << ','
               << flybys << ',' << trials << ',' << iterations << ',' << baseSeed << ',' << globalBestOrigin << ','
               << previousGrid << ',' << feasibleTrials << ','
@@ -319,7 +421,7 @@ int main(int argc, char* argv[]) {
               << totalDPPrefixCacheEvictions << ',' << totalSeconds << ','
               << globalBest.successfulBeamRestarts << ',' << globalBest.rawCalibratedTemperatureMps << ','
               << globalBest.calibratedInitialTemperatureMps << ',' << globalBest.temperatureCalibrationSamples << ','
-              << globalBest.temperaturePositiveDeltaSamples << ',' << (globalBest.temperatureWasClamped ? 1 : 0) << '\n';
+              << globalBest.temperaturePositiveDeltaSamples << ',' << (globalBest.temperatureWasClamped ? 1 : 0) << ',' << algorithm << ',' << windowMode << '\n';
         batch.close();
 
         std::cout << "\nMelhor resultado " << problemName << " k=" << asteroidCount << ":\n"

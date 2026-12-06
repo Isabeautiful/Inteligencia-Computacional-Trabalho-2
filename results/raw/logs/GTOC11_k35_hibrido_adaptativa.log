@@ -1,0 +1,24 @@
+
+[GTOC11] Execucao 1/5 | alvos=35 | iteracoes=100 | semente=42
+  viavel: ΔV busca=286476 m/s | chamadas DP por sequencia=48928 | transicoes DP calculadas=12479906 | camadas prefixo reutilizadas=899821 | cache sequencias=1516 | cache prefixos DP=48921 | evicoes cache prefixos=60011 | poda por cota=480 | T0 usada=427724 m/s
+
+[GTOC11] Execucao 2/5 | alvos=35 | iteracoes=100 | semente=104771
+  viavel: ΔV busca=153102 m/s | chamadas DP por sequencia=48144 | transicoes DP calculadas=14326413 | camadas prefixo reutilizadas=881794 | cache sequencias=1819 | cache prefixos DP=48137 | evicoes cache prefixos=59554 | poda por cota=960 | T0 usada=1.93396e+06 m/s
+
+[GTOC11] Execucao 3/5 | alvos=35 | iteracoes=100 | semente=209500
+  viavel: ΔV busca=249603 m/s | chamadas DP por sequencia=48528 | transicoes DP calculadas=12370959 | camadas prefixo reutilizadas=897929 | cache sequencias=1916 | cache prefixos DP=48521 | evicoes cache prefixos=59978 | poda por cota=481 | T0 usada=466102 m/s
+
+[GTOC11] Execucao 4/5 | alvos=35 | iteracoes=100 | semente=314229
+  viavel: ΔV busca=99544.7 m/s | chamadas DP por sequencia=48455 | transicoes DP calculadas=19119388 | camadas prefixo reutilizadas=882839 | cache sequencias=1509 | cache prefixos DP=48448 | evicoes cache prefixos=60144 | poda por cota=960 | T0 usada=139855 m/s
+
+[GTOC11] Execucao 5/5 | alvos=35 | iteracoes=100 | semente=418958
+  viavel: ΔV busca=302660 m/s | chamadas DP por sequencia=49107 | transicoes DP calculadas=10159882 | camadas prefixo reutilizadas=901810 | cache sequencias=1397 | cache prefixos DP=49100 | evicoes cache prefixos=60388 | poda por cota=420 | T0 usada=1.08408e+06 m/s
+
+Melhor resultado GTOC11 k=35:
+  alvos incluindo rendezvous: 35
+  flybys antes do rendezvous: 34
+  melhor ΔV refinado: 100527 m/s
+  chamadas DP por sequencia (incl. refinamento): 243163 | transicoes DP calculadas na busca: 68456548 | camadas DP reutilizadas: 4464193 | cache hits: 8157 | podas por cota: 3301
+  T0 bruta/usada: 139855/139855 m/s | amostras positivas=24 | limite aplicado=nao
+  viaveis: 5/5 | tempo total: 375.965 s
+  resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/hibrido_adaptativa/results_GTOC11_k35

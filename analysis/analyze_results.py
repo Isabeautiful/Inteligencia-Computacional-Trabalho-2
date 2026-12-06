@@ -1,461 +1,394 @@
 #!/usr/bin/env python3
-"""Analisa somente as execuções atuais e compara com a DP de Zhong Zhang.
+"""Tabelas e gráficos da comparação  Meta-heurística (Beam+Tabu+SA)  x  DP de Zhong Zhang.
 
-Os arquivos históricos em analysis/data/ e results/archive/ não são carregados.
+Lê:
+  results/raw/<rotulo>/results_GTOC<p>_k<k>/{runs_summary,batch_summary}.csv e trial_*_metrics.csv
+      <rotulo> = <algoritmo>_<janela>[_semvizinhos]   ex.: hibrido_adaptativa, aleatorio_adaptativa
+  benchmarks/zhong_zh15_reference_dp.csv                (trajetórias de referência)
+  results/raw/anchor_reference_sequence.csv             (opcional: âncora da DP)
+
+Escreve em results/analysis/:
+  tabela_principal.csv / .md   uma linha por (problema, k, método)
+  tabela_ancora.csv            a mesma sequência de referência sob cada configuração de DP
+  01_deltav_<problema>.png     melhor ΔV (escala log) por k e método, com a referência
+  02_razao_referencia.png      ΔV da meta-heurística / ΔV da referência (escala log)
+  03_convergencia_*.png        melhor ΔV x avaliações da DP (média ± desvio entre trials)
+  04_ancora.png                efeito da configuração da DP sobre a sequência de referência
+  RELATORIO.md                 resumo legível
+
+Uso (na raiz do projeto):   python analysis/analyze_results.py
 """
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import re
-import sys
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
-# A versão ativa é lida automaticamente de ALGORITHM_VERSION no código C++.
-DEFAULT_ALGORITHM_VERSION = "3.1-incremental-prefix-dp-beam-tabu-sa"
+NOMES = {
+    "hibrido_adaptativa": "Híbrido Beam+Tabu+SA (janela adaptativa)",
+    "hibrido_fixa": "Híbrido Beam+Tabu+SA (janela fixa)",
+    "aleatorio_adaptativa": "Aleatório (mesmo orçamento)",
+    "aleatorio_fixa": "Aleatório (janela fixa)",
+}
+CORES = {
+    "hibrido_adaptativa": "#1f77b4",
+    "hibrido_fixa": "#17becf",
+    "aleatorio_adaptativa": "#d62728",
+    "aleatorio_fixa": "#ff9896",
+}
 
 
-def detect_algorithm_version(project_root: Path) -> str:
-    """Lê a versão diretamente do executável-fonte para evitar manter dois valores."""
-    source = project_root / "src" / "main_metaheuristic.cpp"
-    try:
-        content = source.read_text(encoding="utf-8")
-    except OSError:
-        return DEFAULT_ALGORITHM_VERSION
-    match = re.search(r'ALGORITHM_VERSION\s*=\s*"([^"]+)"', content)
-    return match.group(1) if match else DEFAULT_ALGORITHM_VERSION
+def nome(label: str) -> str:
+    base = label.replace("_semvizinhos", "")
+    suf = " [sem filtro de vizinhos]" if label.endswith("_semvizinhos") else ""
+    return NOMES.get(base, base) + suf
 
 
-def read_csvs(paths: list[Path]) -> pd.DataFrame:
-    frames: list[pd.DataFrame] = []
-    for path in paths:
-        try:
-            frame = pd.read_csv(path)
-            frame["source_file"] = str(path)
-            frames.append(frame)
-        except Exception as exc:  # arquivo incompleto ou CSV danificado não interrompe a análise toda
-            print(f"Aviso: não consegui ler {path}: {exc}", file=sys.stderr)
-    return pd.concat(frames, ignore_index=True, sort=False) if frames else pd.DataFrame()
+def cor(label: str) -> str:
+    return CORES.get(label.replace("_semvizinhos", ""), "#7f7f7f")
 
 
-def filter_current_version(frame: pd.DataFrame, label: str, current_version: str) -> pd.DataFrame:
-    if frame.empty or "algorithm_version" not in frame.columns:
-        return frame
-    before = len(frame)
-    filtered = frame[frame["algorithm_version"].astype(str) == current_version].copy()
-    excluded = before - len(filtered)
-    if excluded:
-        print(f"{label}: {excluded} linha(s) de versões antigas ignoradas.")
-    return filtered
-
-
-def load_runs(root: Path, current_version: str) -> pd.DataFrame:
-    runs = read_csvs(sorted(root.glob("results_GTOC*_k*/runs_summary.csv")))
-    runs = filter_current_version(runs, "Execuções", current_version)
-    numeric_columns = [
-        "k", "feasible", "search_delta_v_m_s", "runtime_seconds", "dp_evaluations",
-        "cache_hits", "dp_transition_evaluations", "flybys_before_rendezvous",
-    ]
-    for column in numeric_columns:
-        if column in runs.columns:
-            runs[column] = pd.to_numeric(runs[column], errors="coerce")
-    return runs
-
-
-def load_batches(root: Path, current_version: str) -> pd.DataFrame:
-    batches = read_csvs(sorted(root.glob("results_GTOC*_k*/batch_summary.csv")))
-    batches = filter_current_version(batches, "Lotes", current_version)
-    for column in ["k", "feasible_trials", "trials", "best_delta_v_refined_m_s", "total_runtime_seconds"]:
-        if column in batches.columns:
-            batches[column] = pd.to_numeric(batches[column], errors="coerce")
-    return batches
-
-
-def load_iteration_metrics(root: Path, current_version: str) -> pd.DataFrame:
-    """Carrega métricas somente dos trials identificados como versão atual no resumo."""
-    frames: list[pd.DataFrame] = []
-    for folder in sorted(root.glob("results_GTOC*_k*")):
-        match = re.match(r"results_(GTOC\d+)_k(\d+)$", folder.name)
-        summary_path = folder / "runs_summary.csv"
-        if not match or not summary_path.exists():
+# ----------------------------------------------------------------------------- leitura
+def carregar(raw: Path):
+    runs, batches, metricas = [], [], {}
+    for pasta in sorted(raw.glob("*/results_GTOC*_k*")):
+        label = pasta.parent.name
+        if not (pasta / "runs_summary.csv").exists():
             continue
-        try:
-            run_index = pd.read_csv(summary_path)
-            if not {"algorithm_version", "trial"}.issubset(run_index.columns):
-                continue
-            run_index = run_index[run_index["algorithm_version"].astype(str) == current_version]
-            valid_trials = set(pd.to_numeric(run_index["trial"], errors="coerce").dropna().astype(int))
-            for path in sorted(folder.glob("trial_*_metrics.csv")):
-                trial_match = re.search(r"trial_(\d+)", path.stem)
-                if not trial_match or int(trial_match.group(1)) not in valid_trials:
-                    continue
-                frame = pd.read_csv(path)
-                frame["problem"] = match.group(1)
-                frame["k"] = int(match.group(2))
-                frame["trial"] = int(trial_match.group(1))
-                frame["algorithm_version"] = current_version
-                frames.append(frame)
-        except Exception as exc:
-            print(f"Aviso: não consegui ler métricas em {folder}: {exc}", file=sys.stderr)
-    return pd.concat(frames, ignore_index=True, sort=False) if frames else pd.DataFrame()
+        r = pd.read_csv(pasta / "runs_summary.csv")
+        r["label"] = label
+        runs.append(r)
+        if (pasta / "batch_summary.csv").exists():
+            b = pd.read_csv(pasta / "batch_summary.csv")
+            b["label"] = label
+            batches.append(b)
+        for trial in r["trial"]:
+            arq = pasta / f"trial_{int(trial)}_metrics.csv"
+            if arq.exists():
+                m = pd.read_csv(arq)
+                if len(m):
+                    metricas[(label, str(r["problem"].iloc[0]), int(r["k"].iloc[0]), int(trial))] = m
+    if not runs:
+        raise SystemExit(f"Nenhum resultado em {raw}/<rotulo>/results_GTOC*_k*/ . "
+                         "Rode experiments/run_comparison.sh antes.")
+    return pd.concat(runs, ignore_index=True), pd.concat(batches, ignore_index=True), metricas
 
 
-def load_reference(path: Path) -> pd.DataFrame:
-    if not path.exists():
-        raise FileNotFoundError(
-            f"Referência não encontrada: {path}\n"
-            "Coloque benchmarks/zhong_zh15_reference_dp.csv no projeto."
-        )
-    reference = pd.read_csv(path, dtype={"route_ids": "string"})
-    required = {"problem", "mission_id", "delta_v_m_s", "stage_count", "route_ids"}
-    missing = required - set(reference.columns)
-    if missing:
-        raise ValueError(f"CSV de referência sem colunas obrigatórias: {sorted(missing)}")
-    for column in ["delta_v_m_s", "stage_count", "target_count_after_initial"]:
-        if column in reference.columns:
-            reference[column] = pd.to_numeric(reference[column], errors="coerce")
-    return reference
+def carregar_referencia(caminho: Path) -> pd.DataFrame:
+    ref = pd.read_csv(caminho)
+    ref = ref.sort_values("delta_v_m_s").drop_duplicates(["problem", "mission_id"], keep="first")
+    return ref[["problem", "mission_id", "delta_v_m_s", "stage_count"]]
 
 
-def unique_reference_missions(reference: pd.DataFrame) -> pd.DataFrame:
-    """Uma linha por sequência/mission_id; repetições de execução não viram novas missões."""
-    ordered = reference.sort_values("delta_v_m_s", ascending=True)
-    unique = ordered.drop_duplicates(subset=["problem", "mission_id"], keep="first").copy()
-    return unique.sort_values(["problem", "mission_id"]).reset_index(drop=True)
+# ----------------------------------------------------------------------------- tabela
+def tabela_principal(runs, batches, ref) -> pd.DataFrame:
+    linhas = []
+    for (prob, k, label), g in runs.groupby(["problem", "k", "label"]):
+        viaveis = g[g["feasible"] == 1]
+        b = batches[(batches["problem"] == prob) & (batches["k"] == k) & (batches["label"] == label)]
+        melhor_ref = float(b["best_delta_v_refined_m_s"].iloc[0]) if len(b) else np.nan
+        mesmos = ref[(ref["problem"] == prob) & (ref["stage_count"] == k + 1)]
+        base = mesmos if len(mesmos) else ref[ref["problem"] == prob]
+        linhas.append({
+            "problema": prob, "k": int(k), "metodo": nome(label), "rotulo": label,
+            "trials": len(g), "viaveis": len(viaveis),
+            "dv_busca_melhor": viaveis["search_delta_v_m_s"].min(),
+            "dv_busca_mediana": viaveis["search_delta_v_m_s"].median(),
+            "dv_busca_desvio": viaveis["search_delta_v_m_s"].std(ddof=0),
+            "dv_refinado_melhor": melhor_ref,
+            "avaliacoes_dp_media": g["dp_evaluations"].mean(),
+            "tempo_medio_s": g["runtime_seconds"].mean(),
+            "ref_mesmo_tamanho": "sim" if len(mesmos) else "não (usa o problema todo)",
+            "ref_dv_mediana": base["delta_v_m_s"].median(),
+            "razao_refinado_sobre_ref": melhor_ref / base["delta_v_m_s"].median(),
+        })
+    return pd.DataFrame(linhas).sort_values(["problema", "k", "rotulo"]).reset_index(drop=True)
 
 
-def summarize_reference(unique_reference: pd.DataFrame) -> pd.DataFrame:
-    if unique_reference.empty:
-        return pd.DataFrame()
-    summary = unique_reference.groupby("problem").agg(
-        reference_unique_missions=("mission_id", "nunique"),
-        reference_best_delta_v_m_s=("delta_v_m_s", "min"),
-        reference_median_delta_v_m_s=("delta_v_m_s", "median"),
-        reference_mean_delta_v_m_s=("delta_v_m_s", "mean"),
-        reference_worst_delta_v_m_s=("delta_v_m_s", "max"),
-        reference_min_stages=("stage_count", "min"),
-        reference_median_stages=("stage_count", "median"),
-        reference_max_stages=("stage_count", "max"),
-    ).reset_index()
-    return summary
+def para_markdown(df: pd.DataFrame) -> str:
+    cols = ["problema", "k", "metodo", "viaveis", "dv_busca_mediana", "dv_refinado_melhor",
+            "ref_dv_mediana", "razao_refinado_sobre_ref", "avaliacoes_dp_media", "tempo_medio_s"]
+    t = df[cols].copy()
+    t["viaveis"] = df["viaveis"].astype(str) + "/" + df["trials"].astype(str)
+    for c in ["dv_busca_mediana", "dv_refinado_melhor", "ref_dv_mediana", "avaliacoes_dp_media"]:
+        t[c] = t[c].map(lambda v: f"{v:,.0f}")
+    t["razao_refinado_sobre_ref"] = t["razao_refinado_sobre_ref"].map(lambda v: f"{v:.1f}x")
+    t["tempo_medio_s"] = t["tempo_medio_s"].map(lambda v: f"{v:.1f}")
+    cab = ["Problema", "k", "Método", "Viáveis", "ΔV busca (mediana, m/s)", "ΔV refinado (melhor, m/s)",
+           "ΔV ref. Zhong (mediana, m/s)", "Razão vs ref.", "Avaliações DP", "Tempo (s)"]
+    linhas = ["| " + " | ".join(cab) + " |", "|" + "---|" * len(cab)]
+    linhas += ["| " + " | ".join(map(str, r)) + " |" for r in t.values]
+    return "\n".join(linhas)
 
 
-def parse_sequence_from_solution(path: Path) -> list[int]:
-    if not path.exists():
-        return []
-    try:
-        content = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return []
-    match = re.search(r"^Sequence:\s*(.*)$", content, flags=re.MULTILINE)
-    if not match:
-        return []
-    return [int(value) for value in re.findall(r"-?\d+", match.group(1))]
-
-
-def build_comparison(batches: pd.DataFrame, unique_reference: pd.DataFrame,
-                     reference_summary: pd.DataFrame, raw_root: Path) -> pd.DataFrame:
-    if batches.empty:
-        return pd.DataFrame()
-    ref_by_problem = {key: group for key, group in unique_reference.groupby("problem")}
-    summary_by_problem = {
-        row["problem"]: row for _, row in reference_summary.iterrows()
-    } if not reference_summary.empty else {}
-    rows: list[dict] = []
-
-    for _, batch in batches.iterrows():
-        problem = str(batch.get("problem", ""))
-        k = int(batch["k"]) if pd.notna(batch.get("k")) else None
-        folder = f"results_{problem}_k{k}" if k is not None else ""
-        solution_path = raw_root / folder / "best_solution.txt"
-        sequence = parse_sequence_from_solution(solution_path)
-        sequence_text = ";".join(map(str, sequence))
-        candidates = ref_by_problem.get(problem, pd.DataFrame())
-        same_route = False
-        matching_mission = ""
-        if not candidates.empty and sequence:
-            matches = candidates[candidates["route_ids"].astype(str) == sequence_text]
-            if not matches.empty:
-                same_route = True
-                matching_mission = str(matches.iloc[0]["mission_id"])
-
-        ref_stats = summary_by_problem.get(problem)
-        our_stage_count = len(sequence) if sequence else (k + 1 if k is not None else None)
-        same_stage_refs = candidates[
-            pd.to_numeric(candidates.get("stage_count", pd.Series(dtype=float)), errors="coerce")
-            == our_stage_count
-        ] if our_stage_count is not None and not candidates.empty else pd.DataFrame()
-        same_stage_dv = pd.to_numeric(
-            same_stage_refs.get("delta_v_m_s", pd.Series(dtype=float)), errors="coerce"
-        ).dropna()
-        same_stage_ids = (
-            ";".join(same_stage_refs["mission_id"].astype(str).tolist())
-            if not same_stage_refs.empty else ""
-        )
-        row = {
-            "problem": problem,
-            "k_targets_after_initial_including_terminal_if_applicable": k,
-            "our_stage_count": our_stage_count,
-            "same_stage_count_as_reference": not same_stage_refs.empty,
-            "reference_missions_same_stage_count": same_stage_ids,
-            "reference_best_delta_v_same_stage_m_s": same_stage_dv.min() if len(same_stage_dv) else float("nan"),
-            "reference_median_delta_v_same_stage_m_s": same_stage_dv.median() if len(same_stage_dv) else float("nan"),
-            "reference_mean_delta_v_same_stage_m_s": same_stage_dv.mean() if len(same_stage_dv) else float("nan"),
-            "reference_worst_delta_v_same_stage_m_s": same_stage_dv.max() if len(same_stage_dv) else float("nan"),
-            "trials": batch.get("trials"),
-            "feasible_trials": batch.get("feasible_trials"),
-            "feasibility_rate": (
-                float(batch["feasible_trials"] / batch["trials"])
-                if pd.notna(batch.get("feasible_trials")) and pd.notna(batch.get("trials"))
-                and float(batch["trials"]) > 0 else float("nan")
-            ),
-            "our_best_delta_v_refined_m_s": batch.get("best_delta_v_refined_m_s"),
-            "our_total_runtime_seconds": batch.get("total_runtime_seconds"),
-            "our_route_ids": sequence_text,
-            "same_asteroid_sequence_as_reference": same_route,
-            "matching_reference_mission_id": matching_mission,
-            "direct_delta_v_comparison_valid": False,
-            "comparison_note": (
-                "Sequência de IDs igual à referência; confirme também épocas, janelas, malha, "
-                "modelo e configuração da DP antes de tratar os ΔV como comparação direta."
-                if same_route else
-                (
-                    "Mesmo número de etapas de uma ou mais trajetórias de referência, mas sequência "
-                    "de IDs diferente. Use os ΔV apenas como comparação contextual, não como superioridade direta."
-                    if not same_stage_refs.empty else
-                    "Número de etapas e sequência de IDs diferentes das trajetórias de referência; "
-                    "use os ΔV apenas como comparação contextual."
-                )
-            ),
-        }
-        if ref_stats is not None:
-            for column in [
-                "reference_unique_missions", "reference_best_delta_v_m_s",
-                "reference_median_delta_v_m_s", "reference_mean_delta_v_m_s",
-                "reference_worst_delta_v_m_s", "reference_min_stages",
-                "reference_median_stages", "reference_max_stages",
-            ]:
-                row[column] = ref_stats.get(column)
-        rows.append(row)
-    return pd.DataFrame(rows)
-
-
-def summarize_runs(runs: pd.DataFrame, current_version: str) -> pd.DataFrame:
-    if runs.empty:
-        return pd.DataFrame()
-    rows: list[dict] = []
-    for (problem, k), group in runs.groupby(["problem", "k"], dropna=False):
-        feasible = group[group["feasible"].fillna(0).astype(float) == 1]
-        dv = pd.to_numeric(feasible.get("search_delta_v_m_s", pd.Series(dtype=float)), errors="coerce").dropna()
-        row = {
-            "problem": problem,
-            "k": k,
-            "algorithm_version": current_version,
-            "trials": len(group),
-            "feasible_trials": len(feasible),
-            "feasibility_rate": len(feasible) / len(group) if len(group) else float("nan"),
-            "search_delta_v_mean_m_s": dv.mean() if len(dv) else float("nan"),
-            "search_delta_v_median_m_s": dv.median() if len(dv) else float("nan"),
-            "search_delta_v_std_m_s": dv.std(ddof=1) if len(dv) > 1 else float("nan"),
-            "search_delta_v_best_m_s": dv.min() if len(dv) else float("nan"),
-            "search_delta_v_worst_m_s": dv.max() if len(dv) else float("nan"),
-            "mean_search_runtime_seconds": pd.to_numeric(group.get("runtime_seconds", pd.Series(dtype=float)), errors="coerce").mean(),
-            "mean_dp_evaluations": pd.to_numeric(group.get("dp_evaluations", pd.Series(dtype=float)), errors="coerce").mean(),
-        }
-        rows.append(row)
-    return pd.DataFrame(rows)
-
-
-def save_plot(path: Path) -> None:
+# ----------------------------------------------------------------------------- gráficos
+def salvar(caminho: Path) -> None:
     plt.tight_layout()
-    plt.savefig(path, dpi=170, bbox_inches="tight")
+    plt.savefig(caminho, dpi=160, bbox_inches="tight")
     plt.close()
 
 
-def create_plots(runs: pd.DataFrame, batches: pd.DataFrame, metrics: pd.DataFrame,
-                 unique_reference: pd.DataFrame, out: Path) -> None:
-    plots = out / "graficos"
-    plots.mkdir(parents=True, exist_ok=True)
+def grafico_deltav(tab, ref, saida: Path) -> None:
+    for prob, g in tab.groupby("problema"):
+        ks = sorted(g["k"].unique())
+        rotulos = list(dict.fromkeys(g["rotulo"]))
+        larg = 0.8 / max(1, len(rotulos))
+        fig, ax = plt.subplots(figsize=(1.6 * len(ks) + 5, 4.6))
+        for i, rot in enumerate(rotulos):
+            sub = g[g["rotulo"] == rot].set_index("k")
+            xs = [ks.index(k) + (i - (len(rotulos) - 1) / 2) * larg for k in sub.index]
+            ax.bar(xs, sub["dv_refinado_melhor"], larg, label=nome(rot), color=cor(rot))
+        primeiro = True
+        for j, k in enumerate(ks):
+            r = ref[(ref["problem"] == prob) & (ref["stage_count"] == k + 1)]["delta_v_m_s"]
+            if len(r):
+                ax.hlines(r.median(), j - 0.45, j + 0.45, colors="black", linestyles="--",
+                          label="Referência Zhong (DP original)" if primeiro else None)
+                primeiro = False
+        ax.set_yscale("log")
+        ax.set_xticks(range(len(ks)))
+        ax.set_xticklabels([f"k={k}" for k in ks])
+        ax.set_ylabel("ΔV total (m/s, escala log)")
+        ax.set_title(f"{prob}: melhor ΔV refinado por método")
+        ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, frameon=False)
+        ax.grid(axis="y", alpha=0.3, which="both")
+        salvar(saida / f"01_deltav_{prob}.png")
 
-    # Comparação por tamanho: cada ponto da DP é posicionado em k = etapas - 1.
-    # Assim, cada caso da meta-heurística é confrontado com referências do mesmo tamanho,
-    # sem sugerir que as sequências de asteroides sejam idênticas.
-    if not batches.empty:
-        for problem, group in batches.groupby("problem"):
-            refs = unique_reference[unique_reference["problem"] == problem].copy()
-            if refs.empty:
+
+def grafico_razao(tab, saida: Path) -> None:
+    t = tab.copy()
+    t["caso"] = t["problema"] + " k=" + t["k"].astype(str)
+    casos = list(dict.fromkeys(t["caso"]))
+    rotulos = list(dict.fromkeys(t["rotulo"]))
+    larg = 0.8 / max(1, len(rotulos))
+    fig, ax = plt.subplots(figsize=(1.5 * len(casos) + 5, 4.6))
+    for i, rot in enumerate(rotulos):
+        sub = t[t["rotulo"] == rot].set_index("caso")
+        xs = [casos.index(c) + (i - (len(rotulos) - 1) / 2) * larg for c in sub.index]
+        ax.bar(xs, sub["razao_refinado_sobre_ref"], larg, label=nome(rot), color=cor(rot))
+    ax.axhline(1.0, color="black", linestyle="--", linewidth=1, label="igual à referência")
+    ax.set_yscale("log")
+    ax.set_xticks(range(len(casos)))
+    ax.set_xticklabels(casos)
+    ax.set_ylabel("ΔV meta-heurística / ΔV referência (log)")
+    ax.set_title("Distância até a referência (menor é melhor; 1 = igual)")
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, frameon=False)
+    ax.grid(axis="y", alpha=0.3, which="both")
+    salvar(saida / "02_razao_referencia.png")
+
+
+def melhor_acumulado(m: pd.DataFrame, grade: np.ndarray) -> np.ndarray:
+    x = m["dp_evaluations"].to_numpy(float)
+    y = np.minimum.accumulate(m["best_delta_v_m_s"].to_numpy(float))
+    idx = np.searchsorted(x, grade, side="right") - 1
+    return np.where(idx >= 0, y[np.clip(idx, 0, len(y) - 1)], np.nan)
+
+
+def grafico_convergencia(metricas: dict, saida: Path) -> None:
+    for prob, k in sorted({(p, kk) for (_, p, kk, _) in metricas}):
+        fig, ax = plt.subplots(figsize=(7.5, 4.4))
+        for label in sorted({l for (l, p, kk, _) in metricas if (p, kk) == (prob, k)}):
+            series = [m for (l, p, kk, _), m in metricas.items() if (l, p, kk) == (label, prob, k)]
+            # só o trecho em que TODOS os trials têm dados (senão a média "salta" quando trials entram/saem)
+            ini = max(m["dp_evaluations"].min() for m in series)
+            fim = min(m["dp_evaluations"].max() for m in series)
+            if fim <= ini:
                 continue
-            group = group.sort_values("k")
-            fig, ax = plt.subplots(figsize=(9, 5))
-            ax.plot(group["k"], group["best_delta_v_refined_m_s"], marker="o",
-                    label="Meta-heurística — melhor ΔV refinado por lote")
-            refs["k_equivalente_por_etapas"] = pd.to_numeric(refs["stage_count"], errors="coerce") - 1
-            ax.scatter(refs["k_equivalente_por_etapas"], refs["delta_v_m_s"], marker="x", s=65,
-                       label="DP Zhong — trajetórias de mesmo número de etapas")
-            ax.set(
-                xlabel="k (alvos depois do corpo inicial; etapas totais = k + 1)",
-                ylabel="ΔV (m/s)",
-                title=f"{problem} — comparação contextual por tamanho da trajetória",
-            )
-            ax.text(0.01, 0.02,
-                    "Mesmo número de etapas não significa mesma sequência de asteroides; ΔV não é comparação direta.",
-                    transform=ax.transAxes, fontsize=8)
-            ax.legend(fontsize=8)
-            save_plot(plots / f"01_comparacao_contextual_{problem}.png")
-
-    if not runs.empty:
-        for problem, group in runs.groupby("problem"):
-            grouped = group.groupby("k")["feasible"].apply(
-                lambda values: (values.fillna(0).astype(float) == 1).mean()
-            )
-            fig, ax = plt.subplots(figsize=(8, 4.5))
-            ax.plot(grouped.index, grouped.values * 100, marker="o")
-            ax.set(xlabel="k", ylabel="Execuções viáveis (%)", ylim=(0, 100),
-                   title=f"{problem} — taxa de viabilidade (somente versão atual)")
-            save_plot(plots / f"02_taxa_viabilidade_{problem}.png")
-
-    if not metrics.empty and {"iteration", "best_delta_v_m_s", "problem", "k"} <= set(metrics.columns):
-        metrics["iteration"] = pd.to_numeric(metrics["iteration"], errors="coerce")
-        metrics["best_delta_v_m_s"] = pd.to_numeric(metrics["best_delta_v_m_s"], errors="coerce")
-        convergence = (metrics.dropna(subset=["iteration", "best_delta_v_m_s"])
-                      .groupby(["problem", "k", "iteration"])["best_delta_v_m_s"]
-                      .agg(["mean", "std", "count"]).reset_index())
-        convergence.to_csv(out / "convergencia_por_iteracao.csv", index=False)
-        for (problem, k), group in convergence.groupby(["problem", "k"]):
-            fig, ax = plt.subplots(figsize=(8, 4.8))
-            ax.plot(group["iteration"], group["mean"], label="Média do melhor ΔV")
-            spread = group["std"].fillna(0)
-            ax.fill_between(group["iteration"], group["mean"] - spread,
-                            group["mean"] + spread, alpha=0.2, label="±1 desvio-padrão")
-            ax.set(xlabel="Iteração", ylabel="Melhor ΔV acumulado (m/s)",
-                   title=f"Convergência — {problem}, k={int(k)} (versão atual)")
-            ax.legend()
-            save_plot(plots / f"03_convergencia_{problem}_k{int(k)}.png")
+            grade = np.linspace(ini, fim, 80)
+            curvas = np.array([melhor_acumulado(m, grade) for m in series])
+            media, desvio = np.nanmean(curvas, axis=0), np.nanstd(curvas, axis=0)
+            ax.plot(grade, media, label=nome(label), color=cor(label))
+            ax.fill_between(grade, media - desvio, media + desvio, color=cor(label), alpha=0.15)
+        ax.set_yscale("log")
+        ax.set_xlabel("Avaliações de sequência na DP")
+        ax.set_ylabel("Melhor ΔV da busca (m/s, log)")
+        ax.set_title(f"Convergência — {prob}, k={k} (média ± desvio entre trials)")
+        ax.legend(fontsize=8)
+        ax.grid(alpha=0.3, which="both")
+        salvar(saida / f"03_convergencia_{prob}_k{k}.png")
 
 
-def make_report(out: Path, run_summary: pd.DataFrame, reference_raw: pd.DataFrame,
-                reference_unique: pd.DataFrame, reference_summary: pd.DataFrame,
-                comparison: pd.DataFrame, current_version: str) -> None:
-    lines = [
-        "# Relatório de comparação — Meta-heurística × DP de Zhong Zhang",
-        "",
-        f"Versão analisada: `{current_version}`.",
-        "",
-        "## Escopo dos dados",
-        "",
-        "Foram carregados apenas os CSVs atuais em `results/raw/` correspondentes à versão acima. "
-        "Os dados de `analysis/data/`, `results/archive/` e referências de artigos não entram nesta análise.",
-        "",
-        "## Resultados da meta-heurística",
-        "",
-        "Nenhuma execução atual foi encontrada." if run_summary.empty else run_summary.to_string(index=False),
-        "",
-        "## Referência do repositório Multi_Flyby_Dynamic_Programming",
-        "",
-        f"Registros de saída DP preservados: {len(reference_raw)}.",
-        f"Trajetórias únicas: {len(reference_unique)}.",
-        "",
-        "Resumo por problema (trajetórias únicas):",
-        "",
-        "Nenhuma referência encontrada." if reference_summary.empty else reference_summary.to_string(index=False),
-        "",
-        "### Observações sobre duplicações",
-        "",
-        "O arquivo `code/bin/DP_result.txt` contém 11 registros GTOC11 associados a 10 sequências. "
-        "A missão GTOC11-M01 aparece duas vezes com ΔV diferente; ambas as avaliações foram preservadas, "
-        "mas o resumo por trajetória única usa o menor ΔV registrado para essa sequência.",
-        "O bloco GTOC4 aparece repetido quatro vezes com a mesma sequência e o mesmo ΔV; foi contado "
-        "uma única vez no resumo por trajetória, e a quantidade de cópias consta no CSV de referência.",
-        "",
-        "## Comparação por lote",
-        "",
-        "Nenhum `batch_summary.csv` atual foi encontrado." if comparison.empty else comparison.to_string(index=False),
-        "",
-        "## Como interpretar a comparação",
-        "",
-        "Os valores de k foram escolhidos para que a quantidade total de etapas (incluindo o corpo inicial) "
-        "coincida com os tamanhos das trajetórias de referência disponíveis. Isso permite comparar casos "
-        "com o mesmo número de etapas, mas não torna as missões equivalentes: a sequência de asteroides "
-        "encontrada pela meta-heurística normalmente é diferente da sequência de Zhong Zhang. Por isso, "
-        "os ΔV continuam sendo uma comparação contextual, não uma prova de superioridade.",
-        "A tabela `comparacao_com_zhong.csv` informa quais missões de referência têm o mesmo número de etapas "
-        "e apresenta as estatísticas de ΔV somente desse grupo de tamanho equivalente.",
-        "A coluna `mean_search_runtime_seconds` mede o tempo médio da busca de cada trial, sem o refinamento "
-        "final. Já `our_total_runtime_seconds`, na comparação por lote, inclui o lote completo e o refinamento.",
-        "Uma sequência de IDs idêntica é marcada no CSV, mas ainda não basta para uma comparação direta: "
-        "também é necessário confirmar épocas, janelas temporais, malha, critérios terminais e demais "
-        "configurações da DP. O relatório mantém `direct_delta_v_comparison_valid=False` até essa validação.",
-        "Tempos de execução também não são usados como ranking porque os computadores e condições de execução "
-        "podem ser diferentes.",
-        "",
-        "## Arquivos gerados",
-        "",
-        "- `todas_as_execucoes.csv`: trials da versão atual, sem histórico.",
-        "- `summary_metaheuristica.csv`: estatísticas por problema e k.",
-        "- `referencia_zhong_registros.csv`: registros originais extraídos do arquivo DP.",
-        "- `referencia_zhong_trajetorias_unicas.csv`: referência sem duplicar trajetórias.",
-        "- `resumo_referencia_zhong.csv`: estatísticas da referência por problema.",
-        "- `comparacao_com_zhong.csv`: comparação contextual por lote e detecção de sequência idêntica.",
-        "- `graficos/`: gráficos de ΔV contextual, viabilidade e convergência.",
-    ]
-    (out / "RELATORIO_ANALISE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+def grafico_distribuicao(runs: pd.DataFrame, saida: Path) -> None:
+    """Boxplot do ΔV da busca por trial: mostra a variabilidade entre execuções."""
+    for prob, g in runs[runs["feasible"] == 1].groupby("problem"):
+        casos = sorted(g["k"].unique())
+        rotulos = list(dict.fromkeys(g["label"]))
+        fig, axes = plt.subplots(1, len(casos), figsize=(4.2 * len(casos) + 1, 4.4), squeeze=False)
+        for ax, k in zip(axes[0], casos):
+            dados = [g[(g["k"] == k) & (g["label"] == r)]["search_delta_v_m_s"].to_numpy() for r in rotulos]
+            bp = ax.boxplot(dados, patch_artist=True, showmeans=True)
+            for patch, r in zip(bp["boxes"], rotulos):
+                patch.set_facecolor(cor(r))
+                patch.set_alpha(0.7)
+            for i, d in enumerate(dados, start=1):
+                ax.scatter(np.full(len(d), i) + np.random.default_rng(0).uniform(-0.08, 0.08, len(d)), d,
+                           s=10, color="black", alpha=0.5, zorder=3)
+            ax.set_yscale("log")
+            ax.set_xticks(range(1, len(rotulos) + 1))
+            ax.set_xticklabels(["Híbrido\nadapt." if "hibrido_adaptativa" in r else "Híbrido\nfixa" if "hibrido_fixa" in r
+                                else "Aleatório" for r in rotulos], fontsize=8)
+            ax.set_title(f"{prob}, k={k}")
+            ax.grid(axis="y", alpha=0.3, which="both")
+        axes[0][0].set_ylabel("ΔV da busca por trial (m/s, log)")
+        fig.suptitle("Variabilidade entre trials (caixa = quartis, ▲ = média, pontos = trials)")
+        salvar(saida / f"05_distribuicao_{prob}.png")
+
+
+def ganho_tabu_sa(runs: pd.DataFrame, metricas: dict) -> pd.DataFrame:
+    """Quanto o laço Tabu/SA melhora a solução com que ele começa (a do Beam)."""
+    linhas = []
+    for (label, prob, k, trial), m in metricas.items():
+        if not label.startswith("hibrido") or len(m) < 2:
+            continue
+        inicio, fim = float(m["best_delta_v_m_s"].iloc[0]), float(m["best_delta_v_m_s"].min())
+        linhas.append({"rotulo": label, "problema": prob, "k": k, "trial": trial,
+                       "dv_inicio_tabu": inicio, "dv_final": fim, "ganho_pct": 100.0 * (1 - fim / inicio)})
+    return pd.DataFrame(linhas)
+
+
+def grafico_ganho(ganho: pd.DataFrame, saida: Path) -> None:
+    if ganho.empty:
+        return
+    ganho = ganho.copy()
+    ganho["caso"] = ganho["problema"] + " k=" + ganho["k"].astype(str)
+    casos = list(dict.fromkeys(ganho["caso"]))
+    rotulos = list(dict.fromkeys(ganho["rotulo"]))
+    larg = 0.8 / max(1, len(rotulos))
+    fig, ax = plt.subplots(figsize=(1.8 * len(casos) + 4, 4.2))
+    for i, r in enumerate(rotulos):
+        sub = ganho[ganho["rotulo"] == r].groupby("caso")["ganho_pct"].agg(["mean", "std"]).reindex(casos)
+        xs = np.arange(len(casos)) + (i - (len(rotulos) - 1) / 2) * larg
+        ax.bar(xs, sub["mean"], larg, yerr=sub["std"].fillna(0), capsize=3, label=nome(r), color=cor(r))
+        for x, v in zip(xs, sub["mean"]):
+            ax.text(x, (0 if np.isnan(v) else v) + 0.2, f"{v:.1f}%", ha="center", fontsize=8)
+    topo = float(ganho.groupby(["caso", "rotulo"])["ganho_pct"].mean().max())
+    ax.set_ylim(0, max(2.0, topo * 1.35))
+    ax.set_xticks(range(len(casos)))
+    ax.set_xticklabels(casos)
+    ax.set_ylabel("Melhora do ΔV da busca (%)")
+    ax.set_title("O que o laço Tabu/SA acrescenta à solução inicial do Beam (média ± desvio)")
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
+    ax.grid(axis="y", alpha=0.3)
+    salvar(saida / "06_ganho_tabu_sa.png")
+
+
+def tabela_sa(runs: pd.DataFrame, ganho: pd.DataFrame) -> pd.DataFrame:
+    h = runs[runs["label"].str.startswith("hibrido")].copy()
+    if h.empty:
+        return pd.DataFrame()
+    h["pct_vizinhos_viaveis"] = 100.0 * h["feasible_neighbors"] / h["generated_neighbors"].replace(0, np.nan)
+    t = h.groupby(["problem", "k", "label"]).agg(
+        piores_aceitos=("accepted_worse_moves", "mean"), reaquecimentos=("reheating_events", "mean"),
+        T0_m_s=("used_temperature_m_s", "mean"), vizinhos_viaveis_pct=("pct_vizinhos_viaveis", "mean")).reset_index()
+    if not ganho.empty:
+        g = ganho.groupby(["problema", "k", "rotulo"])["ganho_pct"].mean().reset_index()
+        g.columns = ["problem", "k", "label", "ganho_tabu_sa_pct"]
+        t = t.merge(g, on=["problem", "k", "label"], how="left")
+    t["metodo"] = t["label"].map(nome)
+    return t.round(2)
+
+
+def ancora(arquivo: Path, saida: Path):
+    if not arquivo.exists():
+        return None
+    a = pd.read_csv(arquivo)
+    resumo = a.groupby(["config", "grid_points"], sort=False)["delta_v_m_s"].min().reset_index()
+    resumo.columns = ["configuracao", "pontos_de_tempo", "melhor_dv_m_s"]
+    resumo = resumo[np.isfinite(resumo["melhor_dv_m_s"])].reset_index(drop=True)  # descarta "sem solução"
+    resumo.to_csv(saida / "tabela_ancora.csv", index=False)
+    rot = {"original_dp": "DP original\n(com refinamento)", "original_dp_sem_refino": "DP original\n(sem refinamento)"}
+    nomes = [rot.get(c, f"{c.replace('_', ' ')}\n{g} pts") for c, g in zip(resumo["configuracao"], resumo["pontos_de_tempo"])]
+    fig, ax = plt.subplots(figsize=(max(7, 0.9 * len(nomes)), 4.8))
+    cores = ["#2ca02c" if c.startswith("original") else "#ff7f0e" for c in resumo["configuracao"]]
+    ax.bar(range(len(nomes)), resumo["melhor_dv_m_s"], color=cores)
+    ax.set_yscale("log")
+    ax.set_xticks(range(len(nomes)))
+    ax.set_xticklabels(nomes, fontsize=7, rotation=45, ha="right")
+    ax.set_ylabel("ΔV da MESMA sequência (m/s, log)")
+    ax.set_title("Âncora: sequência de referência GTOC4 sob cada configuração de DP")
+    ax.grid(axis="y", alpha=0.3, which="both")
+    salvar(saida / "04_ancora.png")
+    return resumo
+
+
+# ----------------------------------------------------------------------------- relatório
+def relatorio(tab, anc, saida: Path, sa=None) -> None:
+    txt = ["# Resultados: Beam + Busca Tabu + SA × DP de Zhong Zhang\n", "## Tabela principal\n",
+           para_markdown(tab), ""]
+    txt.append("**Como ler:** *ΔV busca* é o custo na DP barata usada durante a busca; *ΔV refinado* é o melhor "
+               "lote depois do refinamento final; *Razão vs ref.* divide o ΔV refinado pela mediana da DP de Zhong "
+               "para trajetórias do mesmo tamanho. As sequências **não são as mesmas**: a razão mede o quão longe "
+               "a busca ficou da referência, não uma comparação direta entre missões equivalentes.\n")
+    hib, ale = tab[tab["rotulo"].str.startswith("hibrido")], tab[tab["rotulo"].str.startswith("aleatorio")]
+    if len(hib) and len(ale):
+        m = hib.merge(ale, on=["problema", "k"], suffixes=("_h", "_a"))
+        if len(m):
+            txt.append("## O híbrido ganha do sorteio?\n")
+            for _, r in m.iterrows():
+                f = r["dv_refinado_melhor_a"] / r["dv_refinado_melhor_h"]
+                txt.append(f"- {r['problema']} k={r['k']}: {r['metodo_h']} é {f:.1f}x melhor que {r['metodo_a']} "
+                           f"({r['dv_refinado_melhor_h']:,.0f} vs {r['dv_refinado_melhor_a']:,.0f} m/s; "
+                           f"~{r['avaliacoes_dp_media_h']:,.0f} vs ~{r['avaliacoes_dp_media_a']:,.0f} avaliações da DP).")
+            txt.append("")
+    if sa is not None and len(sa):
+        txt += ["## Diagnóstico do Tabu/SA\n",
+                "| Problema | k | Método | Ganho do Tabu/SA (%) | Piores aceitos | Reaquecimentos | T0 (m/s) | Vizinhos viáveis (%) |",
+                "|---|---|---|---|---|---|---|---|"]
+        for _, r in sa.iterrows():
+            txt.append(f"| {r['problem']} | {r['k']} | {r['metodo']} | {r.get('ganho_tabu_sa_pct', float('nan')):.1f} | "
+                       f"{r['piores_aceitos']:.1f} | {r['reaquecimentos']:.1f} | {r['T0_m_s']:,.0f} | {r['vizinhos_viaveis_pct']:.0f} |")
+        txt.append("\n*Ganho do Tabu/SA* = quanto o melhor ΔV da busca cai desde a 1ª iteração (solução do Beam) até o fim. "
+                   "Valores baixos mostram que quem faz o trabalho é o Beam.\n")
+    if anc is not None:
+        txt += ["## Âncora da DP\n", "A mesma sequência de referência (GTOC4, 50 etapas) em cada configuração:\n",
+                "| Configuração | Pontos de tempo | Melhor ΔV (m/s) |", "|---|---|---|"]
+        txt += [f"| {r['configuracao']} | {r['pontos_de_tempo']} | {r['melhor_dv_m_s']:,.0f} |" for _, r in anc.iterrows()]
+        txt.append("\nSe a DP de busca dá ΔV muito maior que a DP original para a mesma sequência, a diferença "
+                   "vem da avaliação (janela de tempo e grade), não da meta-heurística.\n")
+    txt.append("## Arquivos\n- `tabela_principal.csv`, `tabela_ancora.csv`\n- `01_deltav_*.png`, "
+               "`02_razao_referencia.png`, `03_convergencia_*.png`, `04_ancora.png`, `05_distribuicao_*.png`, `06_ganho_tabu_sa.png`\n- `tabela_diagnostico_sa.csv`\n")
+    (saida / "RELATORIO.md").write_text("\n".join(txt), encoding="utf-8")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Analisa execuções atuais e compara com a DP de Zhong Zhang.")
-    parser.add_argument("--root", default="results/raw", help="Pasta dos resultados novos")
-    parser.add_argument("--out", default="results/analysis", help="Pasta dos relatórios e gráficos")
-    parser.add_argument("--reference", default="benchmarks/zhong_zh15_reference_dp.csv",
-                        help="CSV de referência extraído do repositório de Zhong Zhang")
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", default="results/raw")
+    ap.add_argument("--reference", default="benchmarks/zhong_zh15_reference_dp.csv")
+    ap.add_argument("--out", default="results/analysis")
+    args = ap.parse_args()
+    raw, saida = Path(args.raw), Path(args.out)
+    saida.mkdir(parents=True, exist_ok=True)
+    for velho in list(saida.glob("*")):     # não mistura com saídas de versões antigas
+        if velho.is_file():
+            velho.unlink()
+        elif velho.name == "graficos":
+            for f in velho.glob("*"):
+                f.unlink()
+            velho.rmdir()
 
-    project_root = Path(__file__).resolve().parents[1]
-    def resolve_path(value: str) -> Path:
-        path = Path(value)
-        return path.resolve() if path.is_absolute() else (project_root / path).resolve()
-
-    current_version = detect_algorithm_version(project_root)
-    root = resolve_path(args.root)
-    out = resolve_path(args.out)
-    reference_path = resolve_path(args.reference)
-    out.mkdir(parents=True, exist_ok=True)
-
-    runs = load_runs(root, current_version)
-    batches = load_batches(root, current_version)
-    metrics = load_iteration_metrics(root, current_version)
-    reference_raw = load_reference(reference_path)
-    reference_unique = unique_reference_missions(reference_raw)
-    reference_summary = summarize_reference(reference_unique)
-    run_summary = summarize_runs(runs, current_version)
-    comparison = build_comparison(batches, reference_unique, reference_summary, root)
-
-    if not runs.empty:
-        runs.to_csv(out / "todas_as_execucoes.csv", index=False)
-    if not run_summary.empty:
-        run_summary.to_csv(out / "summary_metaheuristica.csv", index=False)
-    if not batches.empty:
-        batches.to_csv(out / "lotes_versao_atual.csv", index=False)
-    reference_raw.to_csv(out / "referencia_zhong_registros.csv", index=False)
-    reference_unique.to_csv(out / "referencia_zhong_trajetorias_unicas.csv", index=False)
-    reference_summary.to_csv(out / "resumo_referencia_zhong.csv", index=False)
-    if not comparison.empty:
-        comparison.to_csv(out / "comparacao_com_zhong.csv", index=False)
-    if not metrics.empty:
-        metrics.to_csv(out / "metricas_por_iteracao.csv", index=False)
-
-    create_plots(runs, batches, metrics, reference_unique, out)
-    make_report(out, run_summary, reference_raw, reference_unique, reference_summary, comparison, current_version)
-
-    print(f"Análise concluída: {out}")
-    print(f"Trials atuais da versão {current_version}: {len(runs)}")
-    print(f"Lotes atuais: {len(batches)}")
-    print(f"Referências DP: {len(reference_raw)} registros / {len(reference_unique)} trajetórias únicas")
-    print(f"Gráficos: {out / 'graficos'}")
-    print(f"Relatório: {out / 'RELATORIO_ANALISE.md'}")
+    runs, batches, metricas = carregar(raw)
+    ref = carregar_referencia(Path(args.reference))
+    tab = tabela_principal(runs, batches, ref)
+    tab.to_csv(saida / "tabela_principal.csv", index=False)
+    (saida / "tabela_principal.md").write_text(para_markdown(tab), encoding="utf-8")
+    grafico_deltav(tab, ref, saida)
+    grafico_razao(tab, saida)
+    grafico_convergencia(metricas, saida)
+    grafico_distribuicao(runs, saida)
+    ganho = ganho_tabu_sa(runs, metricas)
+    grafico_ganho(ganho, saida)
+    sa = tabela_sa(runs, ganho)
+    if not sa.empty:
+        sa.to_csv(saida / "tabela_diagnostico_sa.csv", index=False)
+    anc = ancora(raw / "anchor_reference_sequence.csv", saida)
+    relatorio(tab, anc, saida, sa)
+    print(f"Pronto. Veja {saida}/RELATORIO.md")
 
 
 if __name__ == "__main__":

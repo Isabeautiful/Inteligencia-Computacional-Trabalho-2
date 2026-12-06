@@ -20,6 +20,8 @@ double dp_metaheuristic_time_end = 0.0;
 double dp_metaheuristic_time_origin = 0.0;
 double dp_metaheuristic_stage_gap = 0.0;
 double dp_metaheuristic_max_leg_seconds = 0.0;
+bool dp_metaheuristic_adaptive_windows = false;
+int dp_metaheuristic_total_stages = 0;
 int dp_metaheuristic_grid_points = 9;  // 4: GTOC4, 11: GTOC11
 
 // 用户自定义函数
@@ -42,6 +44,37 @@ vector<double> possible_t_values(const vector<int>& sequence, //任务阶段序列
         if (!last_layer_state.empty()) {
             lower = std::max(lower, last_layer_state.front().t + minTransfer);
             upper = std::min(upper, last_layer_state.back().t + dp_metaheuristic_max_leg_seconds);
+        }
+
+        // Janela adaptativa: os instantes candidatos da etapa seguem os MELHORES
+        // estados da etapa anterior (feixe temporal). Assim cada sequencia escolhe
+        // as proprias epocas, em vez de ser forcada a um cronograma fixo, que e o
+        // que inflava o DeltaV de sequencias arbitrarias.
+        if (dp_metaheuristic_adaptive_windows && stage > 0 && !last_layer_state.empty()) {
+            const double gap = std::max(dp_metaheuristic_stage_gap, timeStep);
+            const int offsets = std::clamp(static_cast<int>(std::lround(2.0 * gap / timeStep)), 2, numberOfPoints);
+            const int parents = std::max(1, numberOfPoints / offsets);
+            std::vector<std::size_t> order(last_layer_state.size());
+            for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+            std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+                return last_layer_state[a].total_dv < last_layer_state[b].total_dv;
+            });
+            if (order.size() > static_cast<std::size_t>(parents)) order.resize(static_cast<std::size_t>(parents));
+            std::vector<double> adaptive;
+            for (std::size_t idx : order) {
+                for (int j = 1; j <= offsets; ++j) {
+                    const double t = last_layer_state[idx].t + j * timeStep;
+                    // Prazo: cada etapa restante precisa de, no minimo, um passo de tempo.
+                    double deadline = dp_metaheuristic_time_end;
+                    if (dp_metaheuristic_total_stages > 0)
+                        deadline -= std::max(0, dp_metaheuristic_total_stages - 1 - stage) * timeStep;
+                    if (t >= dp_metaheuristic_time_start && t <= deadline) adaptive.push_back(t);
+                }
+            }
+            std::sort(adaptive.begin(), adaptive.end());
+            adaptive.erase(std::unique(adaptive.begin(), adaptive.end(),
+                           [](double a, double b) { return std::fabs(a - b) < 1.0e-3; }), adaptive.end());
+            return adaptive;
         }
 
         std::vector<double> times;

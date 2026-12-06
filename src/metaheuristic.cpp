@@ -45,8 +45,9 @@ std::string moveCode(MoveType type) {
 
 } // namespace
 
-HybridTabuSA::HybridTabuSA(Config config, DPEvaluator evaluator)
-    : config_(std::move(config)), evaluator_(std::move(evaluator)), seed_(config_.randomSeed) {
+HybridTabuSA::HybridTabuSA(Config config, DPEvaluator evaluator, NeighborProvider neighbors)
+    : config_(std::move(config)), evaluator_(std::move(evaluator)),
+      neighbors_(std::move(neighbors)), seed_(config_.randomSeed) {
     if (!evaluator_) throw std::invalid_argument("A funcao avaliadora da DP nao foi definida.");
     if (config_.asteroidCount < 1 || config_.iterations < 1 || config_.neighborsPerIteration < 1 ||
         config_.beamWidth < 1 || config_.beamCandidateSamples < 1 || config_.beamRestarts < 1 ||
@@ -153,6 +154,38 @@ std::vector<int> HybridTabuSA::sampleAvailableCandidates(const std::vector<int>&
     return candidates;
 }
 
+std::vector<int> HybridTabuSA::sampleCandidatesNear(const std::vector<int>& sequence,
+                                                     int anchorId,
+                                                     const std::vector<int>& asteroidPool,
+                                                     std::mt19937_64& rng,
+                                                     int sampleCount) const {
+    if (!neighbors_ || sampleCount <= 0)
+        return sampleAvailableCandidates(sequence, asteroidPool, rng, sampleCount);
+
+    const std::vector<int>& near = neighbors_(anchorId);
+    std::vector<int> available;
+    available.reserve(near.size());
+    for (int id : near) if (!contains(sequence, id)) available.push_back(id);
+    std::shuffle(available.begin(), available.end(), rng);
+
+    std::uniform_real_distribution<double> unit(0.0, 1.0);
+    const double exact = config_.neighborBias * static_cast<double>(sampleCount);
+    int wanted = static_cast<int>(std::floor(exact));
+    if (unit(rng) < exact - std::floor(exact)) ++wanted;
+    wanted = std::min<int>(wanted, static_cast<int>(available.size()));
+
+    std::vector<int> out(available.begin(), available.begin() + wanted);
+    std::unordered_set<int> used(out.begin(), out.end());
+    if (static_cast<int>(out.size()) < sampleCount) {
+        const auto extra = sampleAvailableCandidates(sequence, asteroidPool, rng, sampleCount);
+        for (int id : extra) {
+            if (static_cast<int>(out.size()) >= sampleCount) break;
+            if (used.insert(id).second) out.push_back(id);
+        }
+    }
+    return out;
+}
+
 bool HybridTabuSA::buildBeam(int initialBodyId,
                               const std::vector<int>& asteroidPool,
                               std::mt19937_64& rng,
@@ -167,8 +200,8 @@ bool HybridTabuSA::buildBeam(int initialBodyId,
         std::unordered_set<std::string> seen;
 
         for (const BeamNode& parent : beam) {
-            const std::vector<int> candidates = sampleAvailableCandidates(
-                parent.sequence, asteroidPool, rng, config_.beamCandidateSamples);
+            const std::vector<int> candidates = sampleCandidatesNear(
+                parent.sequence, parent.sequence.back(), asteroidPool, rng, config_.beamCandidateSamples);
             for (int candidate : candidates) {
                 BeamNode node;
                 node.sequence = parent.sequence;
@@ -253,7 +286,8 @@ HybridTabuSA::Move HybridTabuSA::makeMove(const std::vector<int>& sequence,
         } else {
             move.j = move.i;
         }
-        const auto candidates = sampleAvailableCandidates(sequence, asteroidPool, rng, 1);
+        const auto candidates = sampleCandidatesNear(
+            sequence, sequence[static_cast<std::size_t>(move.i - 1)], asteroidPool, rng, 1);
         if (candidates.empty()) return Move{};
         move.replacementAsteroidId = candidates.front();
         const int oldId = sequence[static_cast<std::size_t>(move.i)];
@@ -558,6 +592,73 @@ SearchResult HybridTabuSA::run(int initialBodyId, const std::vector<int>& astero
     return output;
 }
 
+SearchResult HybridTabuSA::runRandomBaseline(int initialBodyId,
+                                             const std::vector<int>& asteroidPool,
+                                             std::size_t evaluationBudget) {
+    if (asteroidPool.empty()) throw std::invalid_argument("A lista de asteroides candidatos esta vazia.");
+    if (static_cast<std::size_t>(config_.asteroidCount) > asteroidPool.size())
+        throw std::invalid_argument("A quantidade solicitada excede a quantidade de asteroides candidatos.");
+
+    dpEvaluations_ = cacheHits_ = prefixBoundPrunes_ = duplicateNeighborsSkipped_ = 0;
+    generatedNeighbors_ = feasibleNeighbors_ = acceptedWorseMoves_ = reheatingEvents_ = 0;
+    cache_.clear();
+    tabuQueue_.clear();
+    history_.clear();
+
+    std::mt19937_64 rng(seed_);
+    SearchResult output;
+    std::vector<int> bestSequence;
+    Evaluation bestEvaluation;
+    int routeIndex = 0;
+    std::size_t stalledRoutes = 0;
+
+    while (dpEvaluations_ < evaluationBudget && stalledRoutes < 2000) {
+        std::vector<int> sequence = {initialBodyId};
+        bool ok = true;
+        Evaluation last;
+        for (int depth = 0; depth < config_.asteroidCount && ok; ++depth) {
+            const bool terminal = (depth + 1 == config_.asteroidCount);
+            bool placed = false;
+            // Ate 5 sorteios por etapa; sem heuristica de escolha (isto e o baseline).
+            for (int attempt = 0; attempt < 5 && !placed; ++attempt) {
+                const auto candidate = sampleCandidatesNear(sequence, sequence.back(), asteroidPool, rng, 1);
+                if (candidate.empty()) break;
+                std::vector<int> trial = sequence;
+                trial.push_back(candidate.front());
+                const Evaluation value = terminal ? evaluate(trial, true) : evaluate(trial, false);
+                if (!value.feasible) continue;
+                sequence = std::move(trial);
+                last = value;
+                placed = true;
+            }
+            ok = placed;
+        }
+        ++routeIndex;
+        if (!ok) { ++stalledRoutes; continue; }
+        stalledRoutes = 0;
+        if (!bestEvaluation.feasible || better(last, bestEvaluation)) {
+            bestEvaluation = last;
+            bestSequence = sequence;
+        }
+        IterationInfo info;
+        info.iteration = routeIndex;
+        info.currentDeltaVMps = last.totalDeltaVMps;
+        info.bestDeltaVMps = bestEvaluation.totalDeltaVMps;
+        info.accepted = true;
+        info.dpEvaluations = dpEvaluations_;
+        info.cacheHits = cacheHits_;
+        history_.push_back(info);
+    }
+
+    output.success = bestEvaluation.feasible;
+    output.sequence = std::move(bestSequence);
+    output.evaluation = std::move(bestEvaluation);
+    output.history = history_;
+    output.dpEvaluations = dpEvaluations_;
+    output.cacheHits = cacheHits_;
+    return output;
+}
+
 void writeMetricsCsv(const std::string& path, const std::vector<IterationInfo>& history) {
     std::ofstream file(path);
     if (!file) throw std::runtime_error("Nao foi possivel criar: " + path);
@@ -584,7 +685,7 @@ void writeSolutionTxt(const std::string& path,
     std::ofstream file(path);
     if (!file) throw std::runtime_error("Nao foi possivel criar: " + path);
     file << "Problem: " << problemName << '\n';
-    file << "Algorithm: Beam-Tabu-SA-v3.1\n";
+    file << "Algorithm: Beam-Tabu-SA-v3.2\n";
     file << "Feasible: " << (result.success ? "yes" : "no") << '\n';
     const std::size_t targets = result.success && !result.sequence.empty() ? result.sequence.size() - 1 : 0;
     file << "Asteroid targets including rendezvous: " << targets << '\n';

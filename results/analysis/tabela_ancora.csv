@@ -1,0 +1,17 @@
+configuracao,pontos_de_tempo,melhor_dv_m_s
+original_dp,31,25210.3603531
+original_dp_sem_refino,31,228369.538442
+fixa_origem_ref,7,7785539.32502
+fixa_origem_ref,15,7785539.32502
+fixa_origem_ref,31,7785539.32502
+adaptativa_origem_ref,7,4631495.84378
+adaptativa_origem_ref,15,4533429.02555
+adaptativa_origem_ref,31,4351356.85581
+janela_fixa,7,6967511.2479
+janela_fixa,15,4826866.0367
+janela_fixa,21,3956496.40027
+janela_fixa,31,2724895.29271
+janela_adaptativa,7,7765753.61083
+janela_adaptativa,15,7009058.91371
+janela_adaptativa,21,6219645.87835
+janela_adaptativa,31,6485958.10077

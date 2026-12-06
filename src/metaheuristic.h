@@ -29,6 +29,10 @@ struct Evaluation {
 // a condicao terminal de rendezvous ao ultimo corpo da sequencia.
 using DPEvaluator = std::function<Evaluation(const std::vector<int>&, bool terminalRendezvous)>;
 
+// Devolve os asteroides orbitalmente mais proximos de `asteroidId` (ordenados do mais
+// proximo ao mais distante). Opcional: sem ele, os candidatos sao sorteados do pool inteiro.
+using NeighborProvider = std::function<const std::vector<int>&(int asteroidId)>;
+
 enum class MoveType { Swap = 0, Relocate = 1, TwoOpt = 2, Replace = 3, Insert = 4 };
 
 struct Config {
@@ -50,13 +54,19 @@ struct Config {
     double targetInitialAcceptance = 0.60;
     double coolingRate = 0.94;
     double minimumTemperature = 10.0;
-    double maximumTemperature = 18000.0;
+    // Limite superior da temperatura. Valor muito alto = sem limite: o clamp antigo
+    // (18000 m/s) cortava a T0 calibrada (~3e5 m/s) e transformava o SA em busca gulosa.
+    double maximumTemperature = 1.0e12;
     double reheatingFraction = 0.55;
 
     // A poda por prefixo so usa custos de prefixos ja calculados pela DP.
     // Assim, a poda nao faz uma chamada DP extra e usa uma cota inferior valida:
     // o custo acumulado de um prefixo nao pode diminuir ao adicionar novas etapas.
     bool useCachedPrefixLowerBound = true;
+
+    // Probabilidade de um candidato novo vir da lista de vizinhos orbitais do
+    // asteroide anterior (o restante continua sorteado do pool, para diversidade).
+    double neighborBias = 0.7;
 
     unsigned long long randomSeed = 42;
 };
@@ -105,8 +115,14 @@ struct SearchResult {
 
 class HybridTabuSA {
 public:
-    HybridTabuSA(Config config, DPEvaluator evaluator);
+    HybridTabuSA(Config config, DPEvaluator evaluator, NeighborProvider neighbors = nullptr);
     SearchResult run(int initialBodyId, const std::vector<int>& asteroidPool);
+
+    // Baseline de comparacao: constroi rotas aleatorias (um candidato sorteado por
+    // etapa, sem Beam/Tabu/SA) ate esgotar o mesmo orcamento de avaliacoes da DP.
+    SearchResult runRandomBaseline(int initialBodyId,
+                                   const std::vector<int>& asteroidPool,
+                                   std::size_t evaluationBudget);
 
 private:
     struct Move {
@@ -126,6 +142,7 @@ private:
 
     Config config_;
     DPEvaluator evaluator_;
+    NeighborProvider neighbors_;
     unsigned long long seed_;
     std::vector<std::string> tabuQueue_;
     std::vector<IterationInfo> history_;
@@ -152,6 +169,11 @@ private:
                                                const std::vector<int>& asteroidPool,
                                                std::mt19937_64& rng,
                                                int sampleCount) const;
+    std::vector<int> sampleCandidatesNear(const std::vector<int>& sequence,
+                                          int anchorId,
+                                          const std::vector<int>& asteroidPool,
+                                          std::mt19937_64& rng,
+                                          int sampleCount) const;
     Move makeMove(const std::vector<int>& sequence,
                   const std::vector<int>& asteroidPool,
                   std::mt19937_64& rng,

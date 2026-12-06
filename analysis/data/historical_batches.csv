@@ -1,7 +1,0 @@
-algorithm_version,problem,k,flybys_before_rendezvous,trials,iterations,base_seed,feasible_trials,best_delta_v_refined_m_s,dp_sequence_evaluations_including_refinement,total_runtime_seconds,data_source
-v1_tabu_sa,GTOC4,2,1,10,30,42,10,5852.29,251,1.61786,resumo historico transcrito dos logs anteriores
-v1_tabu_sa,GTOC4,3,2,10,30,42,10,8574.85,411,2.72276,resumo historico transcrito dos logs anteriores
-v1_tabu_sa,GTOC4,4,3,10,30,42,10,11543.2,629,4.36819,resumo historico transcrito dos logs anteriores
-v2_replace_autotemp,GTOC4,2,1,10,30,42,10,3010.75,4393,9.69147,resumo historico transcrito dos logs anteriores
-v2_replace_autotemp,GTOC4,3,2,10,30,42,10,5308.58,6295,23.1587,resumo historico transcrito dos logs anteriores
-v2_replace_autotemp,GTOC4,4,3,10,30,42,10,5322.68,8502,42.3267,resumo historico transcrito dos logs anteriores

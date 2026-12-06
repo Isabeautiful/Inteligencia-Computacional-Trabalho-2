@@ -1,0 +1,25 @@
+ Time is not initial 
+
+[GTOC4] Execucao 1/5 | alvos=49 | iteracoes=100 | semente=42
+  viavel: ΔV busca=315101 m/s | chamadas DP por sequencia=268825 | transicoes DP calculadas=3925805 | camadas prefixo reutilizadas=7022244 | cache sequencias=12680 | cache prefixos DP=268817 | evicoes cache prefixos=282402 | poda por cota=0 | T0 usada=396467 m/s
+
+[GTOC4] Execucao 2/5 | alvos=49 | iteracoes=100 | semente=104771
+  viavel: ΔV busca=266973 m/s | chamadas DP por sequencia=266663 | transicoes DP calculadas=4494954 | camadas prefixo reutilizadas=6928227 | cache sequencias=12921 | cache prefixos DP=266654 | evicoes cache prefixos=282266 | poda por cota=1920 | T0 usada=445171 m/s
+
+[GTOC4] Execucao 3/5 | alvos=49 | iteracoes=100 | semente=209500
+  viavel: ΔV busca=289541 m/s | chamadas DP por sequencia=266536 | transicoes DP calculadas=4001052 | camadas prefixo reutilizadas=6939391 | cache sequencias=13408 | cache prefixos DP=266527 | evicoes cache prefixos=281052 | poda por cota=1560 | T0 usada=628669 m/s
+
+[GTOC4] Execucao 4/5 | alvos=49 | iteracoes=100 | semente=314229
+  viavel: ΔV busca=154208 m/s | chamadas DP por sequencia=267111 | transicoes DP calculadas=7148010 | camadas prefixo reutilizadas=6854263 | cache sequencias=10553 | cache prefixos DP=267103 | evicoes cache prefixos=283128 | poda por cota=3840 | T0 usada=254601 m/s
+
+[GTOC4] Execucao 5/5 | alvos=49 | iteracoes=100 | semente=418958
+  viavel: ΔV busca=341272 m/s | chamadas DP por sequencia=264787 | transicoes DP calculadas=2459798 | camadas prefixo reutilizadas=6972222 | cache sequencias=16718 | cache prefixos DP=264779 | evicoes cache prefixos=278541 | poda por cota=0 | T0 usada=702591 m/s
+
+Melhor resultado GTOC4 k=49:
+  alvos incluindo rendezvous: 49
+  flybys antes do rendezvous: 48
+  melhor ΔV refinado: 108997 m/s
+  chamadas DP por sequencia (incl. refinamento): 1333923 | transicoes DP calculadas na busca: 22029619 | camadas DP reutilizadas: 34716347 | cache hits: 66280 | podas por cota: 7320
+  T0 bruta/usada: 254601/254601 m/s | amostras positivas=24 | limite aplicado=nao
+  viaveis: 5/5 | tempo total: 79.6823 s
+  resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/hibrido_adaptativa/results_GTOC4_k49

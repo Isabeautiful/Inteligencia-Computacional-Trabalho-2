@@ -1,0 +1,24 @@
+
+[GTOC11] Execucao 1/5 | alvos=40 | iteracoes=100 | semente=42
+  viavel: ΔV busca=6.04609e+06 m/s | chamadas DP por sequencia=58425 | transicoes DP calculadas=6139893 | camadas prefixo reutilizadas=1217751 | cache sequencias=1055 | cache prefixos DP=58411 | evicoes cache prefixos=53312 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC11] Execucao 2/5 | alvos=40 | iteracoes=100 | semente=104771
+  viavel: ΔV busca=3.46527e+06 m/s | chamadas DP por sequencia=58436 | transicoes DP calculadas=6945043 | camadas prefixo reutilizadas=1218479 | cache sequencias=1084 | cache prefixos DP=58422 | evicoes cache prefixos=53365 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC11] Execucao 3/5 | alvos=40 | iteracoes=100 | semente=209500
+  viavel: ΔV busca=4.77706e+06 m/s | chamadas DP por sequencia=58444 | transicoes DP calculadas=6142030 | camadas prefixo reutilizadas=1218505 | cache sequencias=1076 | cache prefixos DP=58430 | evicoes cache prefixos=53359 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC11] Execucao 4/5 | alvos=40 | iteracoes=100 | semente=314229
+  viavel: ΔV busca=1.8377e+06 m/s | chamadas DP por sequencia=58426 | transicoes DP calculadas=10417841 | camadas prefixo reutilizadas=1216957 | cache sequencias=1014 | cache prefixos DP=58412 | evicoes cache prefixos=53326 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC11] Execucao 5/5 | alvos=40 | iteracoes=100 | semente=418958
+  viavel: ΔV busca=7.12986e+06 m/s | chamadas DP por sequencia=58433 | transicoes DP calculadas=5112240 | camadas prefixo reutilizadas=1217723 | cache sequencias=1047 | cache prefixos DP=58419 | evicoes cache prefixos=53341 | poda por cota=0 | T0 usada=0 m/s
+
+Melhor resultado GTOC11 k=40:
+  alvos incluindo rendezvous: 40
+  flybys antes do rendezvous: 39
+  melhor ΔV refinado: 1.62212e+06 m/s
+  chamadas DP por sequencia (incl. refinamento): 292165 | transicoes DP calculadas na busca: 34757047 | camadas DP reutilizadas: 6089415 | cache hits: 5276 | podas por cota: 0
+  T0 bruta/usada: 0/0 m/s | amostras positivas=0 | limite aplicado=nao
+  viaveis: 5/5 | tempo total: 530.194 s
+  resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/aleatorio_adaptativa/results_GTOC11_k40

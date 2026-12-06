@@ -53,14 +53,20 @@ add_executable(validate_incremental_dp
 )
 target_include_directories(validate_incremental_dp PRIVATE ${DP_INCLUDE_DIRS})
 
+add_executable(anchor_reference_sequence
+    experiments/anchor_reference_sequence.cpp
+    ${DP_ENGINE_SOURCES}
+)
+target_include_directories(anchor_reference_sequence PRIVATE ${DP_INCLUDE_DIRS})
+
 if(MSVC)
     foreach(target metaheuristic_core test_metaheuristic test_incremental_dp
-                   metaheuristic article_sequence_benchmark validate_incremental_dp)
+                   metaheuristic article_sequence_benchmark validate_incremental_dp anchor_reference_sequence)
         target_compile_options(${target} PRIVATE /W4)
     endforeach()
 else()
     foreach(target metaheuristic_core test_metaheuristic test_incremental_dp
-                   metaheuristic article_sequence_benchmark validate_incremental_dp)
+                   metaheuristic article_sequence_benchmark validate_incremental_dp anchor_reference_sequence)
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
     endforeach()
 endif()

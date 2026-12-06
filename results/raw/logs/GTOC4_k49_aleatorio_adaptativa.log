@@ -1,0 +1,25 @@
+ Time is not initial 
+
+[GTOC4] Execucao 1/5 | alvos=49 | iteracoes=100 | semente=42
+  viavel: ΔV busca=5.747e+06 m/s | chamadas DP por sequencia=283109 | transicoes DP calculadas=3137624 | camadas prefixo reutilizadas=7213270 | cache sequencias=5844 | cache prefixos DP=283041 | evicoes cache prefixos=276834 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC4] Execucao 2/5 | alvos=49 | iteracoes=100 | semente=104771
+  viavel: ΔV busca=5.41521e+06 m/s | chamadas DP por sequencia=283089 | transicoes DP calculadas=3753438 | camadas prefixo reutilizadas=7212100 | cache sequencias=5815 | cache prefixos DP=283021 | evicoes cache prefixos=276821 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC4] Execucao 3/5 | alvos=49 | iteracoes=100 | semente=209500
+  viavel: ΔV busca=5.88998e+06 m/s | chamadas DP por sequencia=283067 | transicoes DP calculadas=3141274 | camadas prefixo reutilizadas=7212113 | cache sequencias=5837 | cache prefixos DP=282999 | evicoes cache prefixos=276740 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC4] Execucao 4/5 | alvos=49 | iteracoes=100 | semente=314229
+  viavel: ΔV busca=2.98511e+06 m/s | chamadas DP por sequencia=283088 | transicoes DP calculadas=5690771 | camadas prefixo reutilizadas=7213231 | cache sequencias=5865 | cache prefixos DP=283020 | evicoes cache prefixos=276813 | poda por cota=0 | T0 usada=0 m/s
+
+[GTOC4] Execucao 5/5 | alvos=49 | iteracoes=100 | semente=418958
+  viavel: ΔV busca=7.03293e+06 m/s | chamadas DP por sequencia=283071 | transicoes DP calculadas=2232540 | camadas prefixo reutilizadas=7213145 | cache sequencias=5882 | cache prefixos DP=283003 | evicoes cache prefixos=276851 | poda por cota=0 | T0 usada=0 m/s
+
+Melhor resultado GTOC4 k=49:
+  alvos incluindo rendezvous: 49
+  flybys antes do rendezvous: 48
+  melhor ΔV refinado: 2.09993e+06 m/s
+  chamadas DP por sequencia (incl. refinamento): 1415425 | transicoes DP calculadas na busca: 17955647 | camadas DP reutilizadas: 36063859 | cache hits: 29243 | podas por cota: 0
+  T0 bruta/usada: 0/0 m/s | amostras positivas=0 | limite aplicado=nao
+  viaveis: 5/5 | tempo total: 72.273 s
+  resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/aleatorio_adaptativa/results_GTOC4_k49

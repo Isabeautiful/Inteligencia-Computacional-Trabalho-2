@@ -1,7 +1,8 @@
 # Experimentos
 
-- `run_k_sweep.sh`: executa o programa principal em uma faixa de valores de k.
-- `benchmark_article_sequence.cpp`: avalia a sequência GTOC4 fixa cadastrada no
-  código e grava os resultados em `results/raw/`.
-- `validate_incremental_dp.cpp`: compara a avaliação incremental com a DP completa
-  para a melhor solução salva em uma execução.
+- `run_comparison.sh`: roda TUDO (âncora + híbrido adaptativo + híbrido janela fixa + baseline aleatório) e chama a análise.
+- `anchor_reference_sequence.cpp`: avalia a MESMA sequência de referência (GTOC4) em várias configurações da DP.
+- `run_k_sweep.sh`: varre uma faixa de k só com o método principal.
+- `benchmark_article_sequence.cpp`: reproduz a sequência GTOC4 fixa com a DP original (25.210 m/s).
+- `validate_incremental_dp.cpp`: confere a DP incremental contra a DP completa
+  (`validate_incremental_dp <problema> <k> [rotulo]`, rótulo padrão `hibrido_adaptativa`).

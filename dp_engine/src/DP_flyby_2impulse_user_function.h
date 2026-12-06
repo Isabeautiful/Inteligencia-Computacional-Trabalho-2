@@ -17,6 +17,12 @@ extern double dp_metaheuristic_time_origin;
 extern double dp_metaheuristic_stage_gap;
 extern double dp_metaheuristic_max_leg_seconds;
 extern int dp_metaheuristic_grid_points;
+// true: cada etapa parte dos melhores estados da etapa anterior (janela adaptativa).
+// false: janela centrada em cronograma fixo (origem + etapa*stage_gap).
+extern bool dp_metaheuristic_adaptive_windows;
+// Numero total de etapas da rota (corpo inicial + k alvos). Usado pela janela adaptativa
+// para podar estados que nao deixam tempo para as etapas restantes. 0 = sem poda.
+extern int dp_metaheuristic_total_stages;
 
 // 用户自定义函数
 // 返回可能的t值，由问题的特性决定，用户根据自己的问题定义

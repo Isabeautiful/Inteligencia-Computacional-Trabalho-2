@@ -1,0 +1,24 @@
+
+[GTOC11] Execucao 1/5 | alvos=35 | iteracoes=100 | semente=42
+  viavel: ΔV busca=206277 m/s | chamadas DP por sequencia=49293 | transicoes DP calculadas=15104150 | camadas prefixo reutilizadas=910386 | cache sequencias=1451 | cache prefixos DP=49286 | evicoes cache prefixos=60054 | poda por cota=180 | T0 usada=248127 m/s
+
+[GTOC11] Execucao 2/5 | alvos=35 | iteracoes=100 | semente=104771
+  viavel: ΔV busca=142801 m/s | chamadas DP por sequencia=49033 | transicoes DP calculadas=14986811 | camadas prefixo reutilizadas=900392 | cache sequencias=1411 | cache prefixos DP=49026 | evicoes cache prefixos=59759 | poda por cota=480 | T0 usada=255934 m/s
+
+[GTOC11] Execucao 3/5 | alvos=35 | iteracoes=100 | semente=209500
+  viavel: ΔV busca=188943 m/s | chamadas DP por sequencia=48674 | transicoes DP calculadas=15112193 | camadas prefixo reutilizadas=883002 | cache sequencias=1291 | cache prefixos DP=48667 | evicoes cache prefixos=60801 | poda por cota=960 | T0 usada=210689 m/s
+
+[GTOC11] Execucao 4/5 | alvos=35 | iteracoes=100 | semente=314229
+  viavel: ΔV busca=179914 m/s | chamadas DP por sequencia=48702 | transicoes DP calculadas=15008563 | camadas prefixo reutilizadas=899037 | cache sequencias=1742 | cache prefixos DP=48695 | evicoes cache prefixos=59640 | poda por cota=480 | T0 usada=164388 m/s
+
+[GTOC11] Execucao 5/5 | alvos=35 | iteracoes=100 | semente=418958
+  viavel: ΔV busca=164222 m/s | chamadas DP por sequencia=48239 | transicoes DP calculadas=14947324 | camadas prefixo reutilizadas=887912 | cache sequencias=1964 | cache prefixos DP=48232 | evicoes cache prefixos=59523 | poda por cota=720 | T0 usada=221841 m/s
+
+Melhor resultado GTOC11 k=35:
+  alvos incluindo rendezvous: 35
+  flybys antes do rendezvous: 34
+  melhor ΔV refinado: 125692 m/s
+  chamadas DP por sequencia (incl. refinamento): 243942 | transicoes DP calculadas na busca: 75159041 | camadas DP reutilizadas: 4480729 | cache hits: 7859 | podas por cota: 2820
+  T0 bruta/usada: 255934/255934 m/s | amostras positivas=24 | limite aplicado=nao
+  viaveis: 5/5 | tempo total: 333.511 s
+  resultados: /home/lamap/Inteligencia-Computacional-Trabalho-2/results/raw/hibrido_fixa/results_GTOC11_k35

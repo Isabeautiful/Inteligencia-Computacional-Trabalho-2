@@ -135,7 +135,9 @@ int main(int argc, char* argv[]) {
         const int kFromArg = (argc > 2) ? std::stoi(argv[2]) : 0;
         if (problem != 4 && problem != 11) throw std::invalid_argument("Use problema 4 ou 11.");
         const std::string problemName = (problem == 4) ? "GTOC4" : "GTOC11";
-        const std::string resultDir = "results/raw/results_" + problemName + "_k" + std::to_string(kFromArg);
+        // 3o argumento opcional: rotulo da execucao (padrao: hibrido_adaptativa).
+        const std::string label = (argc > 3) ? argv[3] : "hibrido_adaptativa";
+        const std::string resultDir = "results/raw/" + label + "/results_" + problemName + "_k" + std::to_string(kFromArg);
         const auto context = readBatchSummary(resultDir + "/batch_summary.csv");
         const std::vector<int> sequence = readSequence(resultDir + "/best_solution.txt");
         if (sequence.size() < 3) throw std::runtime_error("A sequencia precisa ter ao menos um flyby e um rendezvous.");
@@ -170,6 +172,7 @@ int main(int argc, char* argv[]) {
 
         problem_case = problem;
         dp_metaheuristic_windows = true;
+        dp_metaheuristic_adaptive_windows = (label.find("adaptativa") != std::string::npos);
         dp_metaheuristic_apply_terminal_rendezvous = true;
         dp_metaheuristic_time_start = missionStart;
         dp_metaheuristic_time_end = missionEnd;

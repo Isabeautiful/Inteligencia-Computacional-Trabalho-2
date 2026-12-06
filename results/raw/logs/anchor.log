@@ -1,0 +1,19 @@
+ Time is not initial 
+(A') DP original SEM refinamento: 228370 m/s
+(A) DP original (31 pontos, janelas da referencia): 25210.4 m/s
+(C) origem = partida da referencia, fixa       grade=7: 7.78554e+06 m/s
+(C) origem = partida da referencia, fixa       grade=15: 7.78554e+06 m/s
+(C) origem = partida da referencia, fixa       grade=31: 7.78554e+06 m/s
+(C) origem = partida da referencia, ADAPTATIVA grade=7: 4.6315e+06 m/s
+(C) origem = partida da referencia, ADAPTATIVA grade=15: 4.53343e+06 m/s
+(C) origem = partida da referencia, ADAPTATIVA grade=31: 4.35136e+06 m/s
+(B) janela fixa        grade=7 | melhor de 3 origens: 6.96751e+06 m/s
+(B) janela fixa        grade=15 | melhor de 3 origens: 4.82687e+06 m/s
+(B) janela fixa        grade=21 | melhor de 3 origens: 3.9565e+06 m/s
+(B) janela fixa        grade=31 | melhor de 3 origens: 2.7249e+06 m/s
+(B) janela ADAPTATIVA grade=7 | melhor de 3 origens: 7.76575e+06 m/s
+(B) janela ADAPTATIVA grade=15 | melhor de 3 origens: 7.00906e+06 m/s
+(B) janela ADAPTATIVA grade=21 | melhor de 3 origens: 6.21965e+06 m/s
+(B) janela ADAPTATIVA grade=31 | melhor de 3 origens: 6.48596e+06 m/s
+
+CSV: results/raw/anchor_reference_sequence.csv

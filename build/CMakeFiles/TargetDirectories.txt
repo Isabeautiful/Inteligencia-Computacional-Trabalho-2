@@ -4,6 +4,7 @@
 /home/lamap/Inteligencia-Computacional-Trabalho-2/build/CMakeFiles/metaheuristic.dir
 /home/lamap/Inteligencia-Computacional-Trabalho-2/build/CMakeFiles/article_sequence_benchmark.dir
 /home/lamap/Inteligencia-Computacional-Trabalho-2/build/CMakeFiles/validate_incremental_dp.dir
+/home/lamap/Inteligencia-Computacional-Trabalho-2/build/CMakeFiles/anchor_reference_sequence.dir
 /home/lamap/Inteligencia-Computacional-Trabalho-2/build/CMakeFiles/test.dir
 /home/lamap/Inteligencia-Computacional-Trabalho-2/build/CMakeFiles/edit_cache.dir
 /home/lamap/Inteligencia-Computacional-Trabalho-2/build/CMakeFiles/rebuild_cache.dir
